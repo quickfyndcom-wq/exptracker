@@ -197,7 +197,8 @@ export function PrivacyPolicyPage() {
             Questions about privacy or data requests: email the address on your
             FinTrack organization profile, or contact us through the support
             channel listed on{" "}
-            <Link href="/landing">fintrack.app</Link> / your billing receipt.
+            <a href="https://www.fintrack.site">www.fintrack.site</a> / your
+            billing receipt.
           </p>
         </section>
 

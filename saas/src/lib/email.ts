@@ -23,7 +23,7 @@ function appUrl() {
   if (explicit) return explicit.replace(/\/$/, "");
   const vercel = process.env.VERCEL_URL?.trim();
   if (vercel) return `https://${vercel.replace(/^https?:\/\//, "")}`;
-  return "https://fintrack.app";
+  return "https://www.fintrack.site";
 }
 
 function layout(title: string, bodyHtml: string) {
