@@ -1,0 +1,551 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("SUPER_ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  code          String         @unique
+  name          String
+  description   String?
+  priceMonthly  Float          @default(0)
+  priceYearly   Float          @default(0)
+  priceTwoYear  Float          @default(0)
+  currency      String         @default("AED")
+  maxUsers      Int            @default(1)
+  maxDevices    Int            @default(2)
+  trialDays     Int            @default(0)
+  isTrial       Boolean        @default(false)
+  featuresJson  String         @default("[]")
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subscriptions Subscription[]
+  paymentOrders PaymentOrder[]
+}
+
+model Organization {
+  id            String         @id @default(cuid())
+  name          String
+  slug          String         @unique
+  contactEmail  String
+  contactPhone  String?
+  country       String         @default("AE")
+  status        String         @default("TRIAL")
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  users         AppUser[]
+  subscriptions Subscription[]
+  licenses      License[]
+  paymentOrders PaymentOrder[]
+  wallets              Wallet[]
+  categories           Category[]
+  transactions         Transaction[]
+  incomeSources        IncomeSource[]
+  salarySchedules      SalarySchedule[]
+  incomeRecords        IncomeRecord[]
+  budgets              Budget[]
+  savingsGoals         SavingsGoal[]
+  plannerAllocations   PlannerAllocation[]
+  loans                Loan[]
+  creditCards          CreditCard[]
+  personalDebts        PersonalDebt[]
+  debtPayoffPlans      DebtPayoffPlan[]
+  remittanceRecipients RemittanceRecipient[]
+  remittances          Remittance[]
+  recurringRules       RecurringPaymentRule[]
+}
+
+model AppUser {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  name           String
+  role           String        @default("CLIENT_ADMIN")
+  passwordHash   String?
+  isActive       Boolean       @default(true)
+  invitedAt      DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  licenses       License[]
+  transactions   Transaction[]
+
+  @@unique([organizationId, email])
+  @@index([email])
+}
+
+model Subscription {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  planId         String
+  plan           Plan         @relation(fields: [planId], references: [id])
+  status         String       @default("TRIALING")
+  startsAt       DateTime     @default(now())
+  endsAt         DateTime?
+  trialEndsAt    DateTime?
+  billingCycle   String       @default("monthly")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+// Razorpay checkout orders for plan upgrades
+model PaymentOrder {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  planId            String
+  plan              Plan         @relation(fields: [planId], references: [id])
+  billingCycle      String
+  amountMinor       Int
+  currency          String
+  status            String       @default("created")
+  razorpayOrderId   String       @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+  receipt           String
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model License {
+  id             String       @id @default(cuid())
+  key            String       @unique
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           AppUser?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  deviceLabel    String?
+  deviceId       String?
+  status         String       @default("ACTIVE")
+  activatedAt    DateTime?
+  expiresAt      DateTime?
+  lastSeenAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Wallet {
+  id                  String        @id @default(cuid())
+  organizationId      String
+  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                String
+  type                String        @default("current")
+  bankName            String?
+  nickname            String?
+  lastFour            String?
+  countryCode         String        @default("AE")
+  currency            String        @default("AED")
+  openingBalanceMinor Int           @default(0)
+  openingBalanceDate  DateTime      @default(now())
+  balanceMinor        Int           @default(0)
+  colorHex            String        @default("#0F9F86")
+  notes               String?
+  isActive            Boolean       @default(true)
+  includeInTotal       Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  transactions         Transaction[]
+  salarySchedules      SalarySchedule[]
+  savingsGoals         SavingsGoal[]
+  savingsContributions SavingsContribution[]
+  creditCards          CreditCard[]
+  loans                Loan[]
+  remittances          Remittance[]
+  recurringRules       RecurringPaymentRule[]
+
+  @@index([organizationId])
+}
+
+model Category {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  kind           String        @default("expense")
+  iconName       String        @default("category")
+  colorHex       String        @default("#0F9F86")
+  isSystem       Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  transactions   Transaction[]
+  budgets        Budget[]
+
+  @@index([organizationId])
+}
+
+model Transaction {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String
+  amountMinor    Int
+  currency       String       @default("AED")
+  occurredAt     DateTime
+  merchant       String?
+  description    String?
+  paymentMethod  String?
+  categoryId     String?
+  category       Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  walletId       String?
+  wallet         Wallet?      @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  createdById    String?
+  createdBy      AppUser?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, occurredAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String?
+  action     String
+  entityType String?
+  entityId   String?
+  metaJson   String   @default("{}")
+  createdAt  DateTime @default(now())
+}
+
+model IncomeSource {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  kind           String       @default("salary")
+  amountMinor    Int          @default(0)
+  currency       String       @default("AED")
+  isActive       Boolean      @default(true)
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model SalarySchedule {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employer       String
+  netMinor       Int
+  currency       String       @default("AED")
+  salaryDay      Int          @default(1)
+  walletId       String?
+  wallet         Wallet?      @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  records        IncomeRecord[]
+
+  @@index([organizationId])
+}
+
+model IncomeRecord {
+  id               String          @id @default(cuid())
+  organizationId   String
+  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  salaryScheduleId String?
+  salarySchedule   SalarySchedule? @relation(fields: [salaryScheduleId], references: [id], onDelete: SetNull)
+  status           String          @default("expected")
+  amountMinor      Int
+  currency         String          @default("AED")
+  expectedAt       DateTime
+  receivedAt       DateTime?
+  occurrenceKey    String?
+  notes            String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@unique([organizationId, occurrenceKey])
+  @@index([organizationId, expectedAt])
+}
+
+model Budget {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  categoryId     String?
+  category       Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  limitMinor     Int
+  currency       String       @default("AED")
+  period         String       @default("monthly")
+  startDate      DateTime     @default(now())
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model SavingsGoal {
+  id             String                @id @default(cuid())
+  organizationId String
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  targetMinor    Int
+  savedMinor     Int                   @default(0)
+  currency       String                @default("AED")
+  walletId       String?
+  wallet         Wallet?               @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  deadline       DateTime?
+  isActive       Boolean               @default(true)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  contributions  SavingsContribution[]
+
+  @@index([organizationId])
+}
+
+model SavingsContribution {
+  id          String      @id @default(cuid())
+  goalId      String
+  goal        SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  walletId    String?
+  wallet      Wallet?     @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  amountMinor Int
+  currency    String      @default("AED")
+  occurredAt  DateTime    @default(now())
+  notes       String?
+  createdAt   DateTime    @default(now())
+
+  @@index([goalId])
+}
+
+model PlannerAllocation {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  monthKey       String
+  kind           String
+  label          String       @default("")
+  amountMinor    Int          @default(0)
+  currency       String       @default("AED")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, monthKey, kind, label])
+  @@index([organizationId, monthKey])
+}
+
+model Loan {
+  id                String            @id @default(cuid())
+  organizationId    String
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name              String
+  lender            String?
+  principalMinor    Int
+  outstandingMinor  Int
+  interestRateBps   Int               @default(0)
+  emiMinor          Int               @default(0)
+  currency          String            @default("AED")
+  startDate         DateTime          @default(now())
+  tenureMonths      Int               @default(12)
+  walletId          String?
+  wallet            Wallet?           @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  status            String            @default("active")
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  installments      LoanInstallment[]
+  payments          LoanPayment[]
+
+  @@index([organizationId])
+}
+
+model LoanInstallment {
+  id               String    @id @default(cuid())
+  loanId           String
+  loan             Loan      @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  sequence         Int
+  dueDate          DateTime
+  principalMinor   Int       @default(0)
+  interestMinor    Int       @default(0)
+  totalMinor       Int
+  status           String    @default("unpaid")
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([loanId, sequence])
+  @@index([loanId, dueDate])
+}
+
+model LoanPayment {
+  id              String   @id @default(cuid())
+  loanId          String
+  loan            Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  installmentId   String?
+  amountMinor     Int
+  principalMinor  Int      @default(0)
+  interestMinor   Int      @default(0)
+  currency        String   @default("AED")
+  walletId        String?
+  paidAt          DateTime @default(now())
+  notes           String?
+  createdAt       DateTime @default(now())
+
+  @@index([loanId])
+}
+
+model CreditCard {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name              String
+  bankName          String?
+  lastFour          String?
+  walletId          String?
+  wallet            Wallet?      @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  creditLimitMinor  Int          @default(0)
+  outstandingMinor  Int          @default(0)
+  currency          String       @default("AED")
+  billingDay        Int          @default(1)
+  paymentDueDay     Int          @default(20)
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model PersonalDebt {
+  id               String          @id @default(cuid())
+  organizationId   String
+  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  counterparty     String
+  direction        String
+  principalMinor   Int
+  outstandingMinor Int
+  currency         String          @default("AED")
+  notes            String?
+  status           String          @default("open")
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  repayments       DebtRepayment[]
+
+  @@index([organizationId])
+}
+
+model DebtRepayment {
+  id          String       @id @default(cuid())
+  debtId      String
+  debt        PersonalDebt @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  amountMinor Int
+  currency    String       @default("AED")
+  paidAt      DateTime     @default(now())
+  notes       String?
+  createdAt   DateTime     @default(now())
+
+  @@index([debtId])
+}
+
+model DebtPayoffPlan {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  strategy       String       @default("avalanche")
+  monthlyBudgetMinor Int      @default(0)
+  currency       String       @default("AED")
+  payloadJson    String       @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model RemittanceRecipient {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name             String
+  countryCode      String       @default("IN")
+  receiveCurrency  String       @default("INR")
+  notes            String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  remittances      Remittance[]
+
+  @@index([organizationId])
+}
+
+model Remittance {
+  id              String               @id @default(cuid())
+  organizationId  String
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipientId     String?
+  recipient       RemittanceRecipient? @relation(fields: [recipientId], references: [id], onDelete: SetNull)
+  walletId        String?
+  wallet          Wallet?              @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  sendMinor       Int
+  sendCurrency    String               @default("AED")
+  receiveMinor    Int                  @default(0)
+  receiveCurrency String               @default("INR")
+  rate            String?
+  feeMinor        Int                  @default(0)
+  provider        String?
+  occurredAt      DateTime             @default(now())
+  notes           String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([organizationId, occurredAt])
+}
+
+model RecurringPaymentRule {
+  id             String                       @id @default(cuid())
+  organizationId String
+  organization   Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  amountMinor    Int
+  currency       String                       @default("AED")
+  frequency      String                       @default("monthly")
+  dueDay         Int                          @default(1)
+  walletId       String?
+  wallet         Wallet?                      @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  categoryId     String?
+  isActive       Boolean                      @default(true)
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  occurrences    RecurringPaymentOccurrence[]
+
+  @@index([organizationId])
+}
+
+model RecurringPaymentOccurrence {
+  id          String               @id @default(cuid())
+  ruleId      String
+  rule        RecurringPaymentRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  dueDate     DateTime
+  status      String               @default("due")
+  paidAt      DateTime?
+  amountMinor Int
+  currency    String               @default("AED")
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@unique([ruleId, dueDate])
+  @@index([ruleId, dueDate])
+}

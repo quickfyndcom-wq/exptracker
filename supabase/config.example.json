@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "url": "https://YOUR_PROJECT.supabase.co",
+  "anonKey": "YOUR_ANON_KEY",
+  "schema": "fintrack",
+  "notes": [
+    "Keep enabled=false unless the user explicitly opts in.",
+    "Configure RLS so each auth.uid() can only read/write their own rows.",
+    "Never commit real keys to source control."
+  ]
+}
