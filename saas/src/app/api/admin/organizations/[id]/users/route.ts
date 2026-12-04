@@ -5,6 +5,7 @@ import {
   requireAdmin,
 } from "@/lib/auth";
 import { jsonError, jsonOk, zodMessage } from "@/lib/api";
+import { sendUserInviteEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 const createSchema = z.object({
@@ -95,6 +96,14 @@ export async function POST(
       },
     });
 
+    void sendUserInviteEmail({
+      to: user.email,
+      name: user.name,
+      organizationName: org.name,
+      tempPassword,
+      role: user.role,
+    });
+
     return jsonOk(
       {
         id: user.id,
@@ -103,6 +112,7 @@ export async function POST(
         role: user.role,
         tempPassword,
         loginUrl: "/app/login",
+        emailed: true,
       },
       { status: 201 },
     );

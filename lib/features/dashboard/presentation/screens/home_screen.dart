@@ -15,7 +15,6 @@ import '../../../../core/widgets/fin_charts.dart';
 import '../../../../core/widgets/fin_widgets.dart';
 import '../../../accounts/presentation/screens/accounts_screen.dart';
 import '../../data/repositories/dashboard_repository.dart';
-import '../demo_dashboard.dart';
 
 final dashboardProvider = FutureProvider.autoDispose<DashboardSnapshot>((
   ref,
@@ -73,8 +72,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               message: e.toString(),
               onRetry: () => ref.invalidate(dashboardProvider),
             ),
-            data: (raw) {
-              final s = DemoDashboard.enrich(raw);
+            data: (s) {
               final wallets = (accounts.valueOrNull ?? [])
                   .where(
                     (a) =>

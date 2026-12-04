@@ -206,6 +206,8 @@ model Transaction {
   merchant       String?
   description    String?
   paymentMethod  String?
+  /// ImageKit URL for invoice / receipt photo
+  receiptUrl     String?
   categoryId     String?
   category       Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   walletId       String?

@@ -133,31 +133,4 @@ class PlannerRepository {
     );
   }
 
-  Future<void> seedDefaults(int year, int month, String currency) async {
-    final existing = await allocationsFor(year, month);
-    if (existing.isNotEmpty) return;
-    const defaults = [
-      ('Loan EMI', 'commitment'),
-      ('Credit card payments', 'commitment'),
-      ('Family support', 'commitment'),
-      ('Room rent', 'commitment'),
-      ('Utility bills', 'commitment'),
-      ('Food', 'variable'),
-      ('Transportation', 'variable'),
-      ('Insurance', 'commitment'),
-      ('Subscriptions', 'commitment'),
-      ('Emergency savings', 'savings'),
-      ('Investments', 'savings'),
-      ('Other commitments', 'commitment'),
-    ];
-    for (final (label, kind) in defaults) {
-      await upsertAllocation(
-        year: year,
-        month: month,
-        label: label,
-        planned: Money.zero(currency),
-        kind: kind,
-      );
-    }
-  }
 }

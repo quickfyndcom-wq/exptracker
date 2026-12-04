@@ -6,6 +6,7 @@ import {
   isBillingCycle,
   type BillingCycle,
 } from "@/lib/billing";
+import { sendPaymentSuccessEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { verifyPaymentSignature } from "@/lib/razorpay";
 
@@ -62,6 +63,20 @@ export async function POST(req: Request) {
         razorpayPaymentId: body.razorpay_payment_id,
         razorpaySignature: body.razorpay_signature,
       },
+    });
+
+    const plan = await prisma.plan.findUnique({
+      where: { id: paymentOrder.planId },
+    });
+    void sendPaymentSuccessEmail({
+      organizationId: session.organizationId,
+      to: session.email,
+      name: session.name,
+      planName: plan?.name,
+      billingCycle: paymentOrder.billingCycle,
+      endsAt,
+      amountLabel: `${(paymentOrder.amountMinor / 100).toFixed(2)} ${paymentOrder.currency}`,
+      paymentId: body.razorpay_payment_id,
     });
 
     return jsonOk({

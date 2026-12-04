@@ -37,21 +37,50 @@ export async function POST(req: Request) {
   try {
     const session = await requireClient(req);
     const body = schema.parse(await req.json());
+    if (!body.walletId) {
+      return jsonError("Choose a bank / wallet to deduct from", 400);
+    }
+
+    const sendCurrency = body.sendCurrency.toUpperCase();
+    const receiveCurrency = body.receiveCurrency.toUpperCase();
     const sendMinor = toMinor(body.send);
     const feeMinor = toMinor(body.fee);
     const totalDebit = sendMinor + feeMinor;
+
+    const wallet = await prisma.wallet.findFirst({
+      where: {
+        id: body.walletId,
+        organizationId: session.organizationId,
+        isActive: true,
+      },
+    });
+    if (!wallet) return jsonError("Wallet not found", 404);
+    if (wallet.currency.toUpperCase() !== sendCurrency) {
+      return jsonError(
+        `Selected wallet is ${wallet.currency}. Pick a ${sendCurrency} wallet.`,
+        400,
+      );
+    }
+    if (wallet.balanceMinor < totalDebit) {
+      return jsonError(
+        `Insufficient balance in ${wallet.name}. Available ${(wallet.balanceMinor / 100).toFixed(2)} ${wallet.currency}.`,
+        400,
+      );
+    }
 
     const result = await prisma.$transaction(async (db) => {
       const remittance = await db.remittance.create({
         data: {
           organizationId: session.organizationId,
           recipientId: body.recipientId || null,
-          walletId: body.walletId || null,
+          walletId: body.walletId,
           sendMinor,
-          sendCurrency: body.sendCurrency,
-          receiveMinor: toMinor(body.receive),
-          receiveCurrency: body.receiveCurrency,
-          rate: body.rate || null,
+          sendCurrency,
+          receiveMinor: toMinor(
+            sendCurrency === "INR" && body.receive <= 0 ? body.send : body.receive,
+          ),
+          receiveCurrency,
+          rate: sendCurrency === "INR" ? "1" : body.rate || null,
           feeMinor,
           provider: body.provider?.trim() || null,
           notes: body.notes?.trim() || null,
@@ -59,25 +88,24 @@ export async function POST(req: Request) {
         include: { recipient: true, wallet: true },
       });
 
-      if (body.walletId) {
-        await db.wallet.update({
-          where: { id: body.walletId },
-          data: { balanceMinor: { decrement: totalDebit } },
-        });
-        await db.transaction.create({
-          data: {
-            organizationId: session.organizationId,
-            type: "expense",
-            amountMinor: totalDebit,
-            currency: body.sendCurrency,
-            occurredAt: new Date(),
-            merchant: remittance.recipient?.name || "Remittance",
-            description: "Family remittance",
-            walletId: body.walletId,
-            createdById: session.sub,
-          },
-        });
-      }
+      await db.wallet.update({
+        where: { id: body.walletId! },
+        data: { balanceMinor: { decrement: totalDebit } },
+      });
+      await db.transaction.create({
+        data: {
+          organizationId: session.organizationId,
+          type: "expense",
+          amountMinor: totalDebit,
+          currency: sendCurrency,
+          occurredAt: new Date(),
+          merchant: remittance.recipient?.name || "Family support",
+          description: `Family support · from ${wallet.name}`,
+          paymentMethod: "Bank transfer",
+          walletId: body.walletId,
+          createdById: session.sub,
+        },
+      });
 
       return remittance;
     });

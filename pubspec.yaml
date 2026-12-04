@@ -69,6 +69,8 @@ dependencies:
   # Firebase (Android google-services.json)
   firebase_core: ^3.14.0
   firebase_analytics: ^11.5.0
+  google_sign_in: ^7.2.0
+  firebase_auth: ^5.7.0
 
 dev_dependencies:
   flutter_test:

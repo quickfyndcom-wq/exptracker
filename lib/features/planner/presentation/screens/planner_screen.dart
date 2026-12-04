@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/providers.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/fin_widgets.dart';
 
@@ -9,18 +11,112 @@ final plannerProvider = FutureProvider.autoDispose((ref) async {
   final currency = await ref.watch(primaryCurrencyProvider.future);
   final now = DateTime.now();
   final repo = ref.watch(plannerRepositoryProvider);
-  await repo.seedDefaults(now.year, now.month, currency);
   final summary = await repo.summarize(
     year: now.year,
     month: now.month,
     currency: currency,
   );
   final rows = await repo.allocationsFor(now.year, now.month);
-  return (summary, rows);
+  return (summary, rows, currency);
 });
 
 class PlannerScreen extends ConsumerWidget {
   const PlannerScreen({super.key});
+
+  Future<void> _addOrEdit(
+    BuildContext context,
+    WidgetRef ref, {
+    String? existingId,
+    String? label,
+    String kind = 'commitment',
+    int plannedMinor = 0,
+    required String currency,
+  }) async {
+    final now = DateTime.now();
+    final labelCtrl = TextEditingController(text: label ?? '');
+    final amountCtrl = TextEditingController(
+      text: plannedMinor <= 0
+          ? ''
+          : Money.fromMinor(plannedMinor, currency).majorAsDouble.toString(),
+    );
+    var selectedKind = kind;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) {
+          return AlertDialog(
+            title: Text(existingId == null ? 'Add allocation' : 'Edit allocation'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: labelCtrl,
+                  decoration: const InputDecoration(labelText: 'Label'),
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: selectedKind,
+                  decoration: const InputDecoration(labelText: 'Type'),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'commitment',
+                      child: Text('Fixed commitment'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'variable',
+                      child: Text('Variable'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'savings',
+                      child: Text('Savings'),
+                    ),
+                  ],
+                  onChanged: (v) =>
+                      setLocal(() => selectedKind = v ?? 'commitment'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: amountCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Planned amount ($currency)',
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Save'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (ok != true) return;
+    final trimmed = labelCtrl.text.trim();
+    if (trimmed.isEmpty) return;
+    await ref.read(plannerRepositoryProvider).upsertAllocation(
+          year: now.year,
+          month: now.month,
+          label: trimmed,
+          planned: Money.fromMajorString(
+            amountCtrl.text.trim().isEmpty ? '0' : amountCtrl.text,
+            currency,
+          ),
+          kind: selectedKind,
+          existingId: existingId,
+        );
+    ref.invalidate(plannerProvider);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,6 +126,15 @@ class PlannerScreen extends ConsumerWidget {
 
     return FinScaffold(
       title: 'Monthly planner',
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final currency = await ref.read(primaryCurrencyProvider.future);
+          if (!context.mounted) return;
+          await _addOrEdit(context, ref, currency: currency);
+        },
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Allocation'),
+      ),
       body: async.when(
         loading: () => const SkeletonList(),
         error: (e, _) => ErrorState(
@@ -39,6 +144,7 @@ class PlannerScreen extends ConsumerWidget {
         data: (data) {
           final summary = data.$1;
           final rows = data.$2;
+          final currency = data.$3;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
             children: [
@@ -83,75 +189,52 @@ class PlannerScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const SectionHeader('Allocations'),
+              const SectionHeader('Your allocations'),
               const SizedBox(height: 8),
-              ...rows.map((r) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: FinCard(
-                    onTap: () async {
-                      final controller = TextEditingController(
-                        text: Money.fromMinor(
-                          r.plannedMinor,
-                          r.currency,
-                        ).majorAsDouble.toString(),
-                      );
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                          title: Text(r.label),
-                          content: TextField(
-                            controller: controller,
-                            decoration: const InputDecoration(
-                              labelText: 'Planned amount',
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: const Text('Save'),
-                            ),
-                          ],
+              if (rows.isEmpty)
+                const EmptyState(
+                  title: 'No allocations yet',
+                  message:
+                      'Add real planned amounts for rent, EMI, food, savings, and more. Nothing is pre-filled.',
+                )
+              else
+                ...rows.map((r) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: FinCard(
+                      onTap: () => _addOrEdit(
+                        context,
+                        ref,
+                        existingId: r.id,
+                        label: r.label,
+                        kind: r.kind,
+                        plannedMinor: r.plannedMinor,
+                        currency: currency,
+                      ),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(r.label),
+                        subtitle: Text(r.kind),
+                        trailing: Text(
+                          Money.fromMinor(
+                            r.plannedMinor,
+                            r.currency,
+                          ).format(hide: hide),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
-                      );
-                      if (ok == true) {
-                        await ref
-                            .read(plannerRepositoryProvider)
-                            .upsertAllocation(
-                              year: now.year,
-                              month: now.month,
-                              label: r.label,
-                              planned: Money.fromMajorString(
-                                controller.text,
-                                r.currency,
-                              ),
-                              kind: r.kind,
-                              existingId: r.id,
-                            );
-                        ref.invalidate(plannerProvider);
-                      }
-                    },
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(r.label),
-                      subtitle: Text(r.kind),
-                      trailing: Text(
-                        Money.fromMinor(
-                          r.plannedMinor,
-                          r.currency,
-                        ).format(hide: hide),
                       ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
+              const SizedBox(height: 8),
+              Text(
+                '${DateFormat('MMMM yyyy').format(now)} · only amounts you enter are shown',
+                style: const TextStyle(
+                  color: AppColors.slate,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           );
         },

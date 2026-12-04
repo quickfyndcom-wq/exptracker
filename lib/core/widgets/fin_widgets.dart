@@ -1,10 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../constants/app_constants.dart';
 import '../theme/app_colors.dart';
 import '../utils/money.dart';
 import '../utils/responsive.dart';
+
+bool _isShellTabLocation(String path) {
+  return path == AppRoutes.home ||
+      path == AppRoutes.expenses ||
+      path == AppRoutes.accounts ||
+      path == AppRoutes.more;
+}
+
+/// Prefer popping the stack; never let a detail screen kill the app.
+void navigateBack(BuildContext context) {
+  final router = GoRouter.of(context);
+  if (router.canPop()) {
+    router.pop();
+    return;
+  }
+  final path = GoRouterState.of(context).uri.path;
+  if (path == AppRoutes.home) {
+    SystemNavigator.pop();
+    return;
+  }
+  context.go(AppRoutes.home);
+}
 
 class FinScaffold extends StatelessWidget {
   const FinScaffold({
@@ -50,45 +75,69 @@ class FinScaffold extends StatelessWidget {
               )
             : floatingActionButton;
 
+    final path = GoRouterState.of(context).uri.path;
+    final onShellTab = _isShellTabLocation(path);
+    final canPop = GoRouter.of(context).canPop();
+    // Only Home (with nothing under it) may leave the app on system back.
+    final allowExit = path == AppRoutes.home && !canPop;
+    // AppBar back on pushed/detail screens; shell tabs use bottom nav.
+    final showBack = leading == null && (!onShellTab || canPop);
+
     // Paint wash behind AppBar too — avoids a black status/header strip.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: isDark ? null : AppColors.pageWash,
-        color: isDark ? AppColors.navy : null,
-      ),
-      child: Scaffold(
-        extendBodyBehindAppBar: false,
-        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          foregroundColor: isDark ? Colors.white : AppColors.charcoal,
-          title: subtitle == null
-              ? Text(title, style: titleStyle)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: titleStyle),
-                    Text(
-                      subtitle!,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: AppColors.slate,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11,
-                          ),
-                    ),
-                  ],
-                ),
-          actions: actions,
-          leading: leading,
+    return PopScope(
+      canPop: allowExit,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        navigateBack(context);
+      },
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: isDark ? null : AppColors.pageWash,
+          color: isDark ? AppColors.navy : null,
         ),
-        // Keep bottom open so page wash shows through the glass nav.
-        body: SafeArea(bottom: false, child: body),
-        floatingActionButton: fab,
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+        child: Scaffold(
+          extendBodyBehindAppBar: false,
+          resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            foregroundColor: isDark ? Colors.white : AppColors.charcoal,
+            title: subtitle == null
+                ? Text(title, style: titleStyle)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: titleStyle),
+                      Text(
+                        subtitle!,
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: AppColors.slate,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 11,
+                                ),
+                      ),
+                    ],
+                  ),
+            actions: actions,
+            leading: leading ??
+                (showBack
+                    ? IconButton(
+                        tooltip: 'Back',
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        onPressed: () => navigateBack(context),
+                      )
+                    : null),
+          ),
+          // Keep bottom open so page wash shows through the glass nav.
+          body: SafeArea(bottom: false, child: body),
+          floatingActionButton: fab,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+        ),
       ),
     );
   }

@@ -12,6 +12,7 @@ import {
   planPriceMajor,
   razorpayCharge,
 } from "@/lib/billing";
+import { sendAccountCreatedCheckoutEmail } from "@/lib/email";
 import { ensureDefaultCategories } from "@/lib/org-defaults";
 import { prisma } from "@/lib/prisma";
 import {
@@ -196,6 +197,13 @@ export async function POST(req: Request) {
       organizationName: result.org.name,
     });
     await setClientSessionCookie(token);
+
+    void sendAccountCreatedCheckoutEmail({
+      to: result.user.email,
+      name: result.user.name,
+      organizationName: result.org.name,
+      licenseKey: result.license.key,
+    });
 
     return jsonOk(
       {

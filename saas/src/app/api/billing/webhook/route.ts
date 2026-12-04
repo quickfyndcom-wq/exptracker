@@ -4,6 +4,7 @@ import {
   type BillingCycle,
 } from "@/lib/billing";
 import { jsonError, jsonOk } from "@/lib/api";
+import { sendPaymentSuccessEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
       return jsonError("Invalid billing cycle on order", 500);
     }
 
-    await activatePaidSubscription({
+    const { endsAt } = await activatePaidSubscription({
       organizationId: paymentOrder.organizationId,
       planId: paymentOrder.planId,
       billingCycle: paymentOrder.billingCycle as BillingCycle,
@@ -74,6 +75,18 @@ export async function POST(req: Request) {
         status: "paid",
         razorpayPaymentId: paymentId,
       },
+    });
+
+    const plan = await prisma.plan.findUnique({
+      where: { id: paymentOrder.planId },
+    });
+    void sendPaymentSuccessEmail({
+      organizationId: paymentOrder.organizationId,
+      planName: plan?.name,
+      billingCycle: paymentOrder.billingCycle,
+      endsAt,
+      amountLabel: `${(paymentOrder.amountMinor / 100).toFixed(2)} ${paymentOrder.currency}`,
+      paymentId,
     });
 
     return jsonOk({ ok: true });

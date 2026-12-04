@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/providers.dart';
+import '../../../../core/api/imagekit_upload.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/database/app_database.dart';
@@ -225,7 +226,19 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   : _description.text.trim(),
             );
       if (_receiptPath != null) {
-        await repo.addAttachment(transactionId: id, filePath: _receiptPath!);
+        var storedPath = _receiptPath!;
+        try {
+          final uploaded =
+              await ImageKitUpload().uploadReceipt(_receiptPath!);
+          storedPath = uploaded.url;
+        } catch (_) {
+          // Keep local path if ImageKit/API is unreachable.
+        }
+        await repo.addAttachment(
+          transactionId: id,
+          filePath: storedPath,
+          mimeType: 'image/jpeg',
+        );
       }
       if (mounted) context.pop();
     } catch (e) {
@@ -315,17 +328,22 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     ),
                     const SizedBox(height: 18),
                     _SectionLabel(
-                      _isExpense ? 'Pay from' : 'Receive into',
+                      _isExpense ? 'Paid how?' : 'Received how?',
                     ),
                     const SizedBox(height: 10),
                     _PayFromField(
                       fieldLabel: _isExpense
-                          ? 'Bank or cash'
+                          ? 'Bank, card, or cash'
                           : 'Deposit into which account',
                       emptyHint: _isExpense
-                          ? 'Tap to choose bank or cash'
+                          ? 'Tap to choose bank, card, or cash'
                           : 'Tap to choose where income lands',
-                      addLabel: 'Add another bank account',
+                      sheetTitle:
+                          _isExpense ? 'Paid how?' : 'Receive into',
+                      deductHint: _isExpense
+                          ? 'Amount will be deducted from the account you pick'
+                          : 'Amount will be credited to the account you pick',
+                      addLabel: 'Add another account',
                       accounts: _accounts,
                       selectedId: _accountId,
                       hide: ref.watch(privacyHideBalancesProvider),
@@ -376,58 +394,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           : Icons.person_outline_rounded,
                       textCapitalization: TextCapitalization.words,
                     ),
-                    const SizedBox(height: 12),
-                    FinDropdown<String>(
-                      value: _paymentMethod ?? 'account',
-                      label: _isExpense ? 'Paid how?' : 'Received how?',
-                      prefixIcon: Icons.payments_outlined,
-                      items: _isExpense
-                          ? const [
-                              DropdownMenuItem(
-                                value: 'account',
-                                child: Text('Bank transfer / wallet'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'cash',
-                                child: Text('Cash'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'card',
-                                child: Text('Card'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'other',
-                                child: Text('Other'),
-                              ),
-                            ]
-                          : const [
-                              DropdownMenuItem(
-                                value: 'account',
-                                child: Text('Bank transfer / salary credit'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'cash',
-                                child: Text('Cash in hand'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'cheque',
-                                child: Text('Cheque'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'card',
-                                child: Text('Card / payout'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'other',
-                                child: Text('Other'),
-                              ),
-                            ],
-                      onChanged: (v) =>
-                          setState(() => _paymentMethod = v),
-                    ),
                     if (_isExpense) ...[
                       const SizedBox(height: 16),
-                      _SectionLabel('Receipt photo'),
+                      _SectionLabel('Invoice / receipt'),
                       const SizedBox(height: 10),
                       _ReceiptPhotoSection(
                         path: _receiptPath,
@@ -813,6 +782,8 @@ class _PayFromField extends StatelessWidget {
   const _PayFromField({
     required this.fieldLabel,
     required this.emptyHint,
+    required this.sheetTitle,
+    required this.deductHint,
     required this.addLabel,
     required this.accounts,
     required this.selectedId,
@@ -825,6 +796,8 @@ class _PayFromField extends StatelessWidget {
 
   final String fieldLabel;
   final String emptyHint;
+  final String sheetTitle;
+  final String deductHint;
   final String addLabel;
   final List<Account> accounts;
   final String? selectedId;
@@ -841,8 +814,27 @@ class _PayFromField extends StatelessWidget {
     return null;
   }
 
+  bool _isCash(Account a) => a.type == AccountType.cash.name;
+  bool _isCard(Account a) => a.type == AccountType.creditCard.name;
+  bool _isBank(Account a) => !_isCash(a) && !_isCard(a);
+
+  IconData _iconFor(Account a) {
+    if (_isCash(a)) return Icons.payments_outlined;
+    if (_isCard(a)) return Icons.credit_card_rounded;
+    if (a.type == AccountType.digitalWallet.name) {
+      return Icons.account_balance_wallet_outlined;
+    }
+    return Icons.account_balance_rounded;
+  }
+
+  Color _colorFor(Account a) {
+    if (_isCash(a)) return AppColors.teal;
+    if (_isCard(a)) return AppColors.coral;
+    return AppColors.purple;
+  }
+
   Future<void> _open(BuildContext context) async {
-    var filter = 'all'; // all | bank | cash
+    var filter = 'all'; // all | bank | card | cash
     final picked = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -851,12 +843,12 @@ class _PayFromField extends StatelessWidget {
         return StatefulBuilder(
           builder: (ctx, setModal) {
             final filtered = accounts.where((a) {
-              final isCash = a.type == AccountType.cash.name;
-              if (filter == 'cash') return isCash;
-              if (filter == 'bank') return !isCash;
+              if (filter == 'cash') return _isCash(a);
+              if (filter == 'card') return _isCard(a);
+              if (filter == 'bank') return _isBank(a);
               return true;
             }).toList();
-            final height = MediaQuery.sizeOf(ctx).height * 0.62;
+            final height = MediaQuery.sizeOf(ctx).height * 0.68;
             return Container(
               height: height,
               decoration: const BoxDecoration(
@@ -875,27 +867,35 @@ class _PayFromField extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Choose account',
-                            style: TextStyle(
+                            sheetTitle,
+                            style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
                             ),
                           ),
                         ),
-                        TextButton.icon(
-                          onPressed: () async {
-                            Navigator.pop(ctx);
-                            await onAddBank();
-                          },
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('Add bank'),
+                        IconButton(
+                          tooltip: 'Close',
+                          onPressed: () => Navigator.pop(ctx),
+                          icon: const Icon(Icons.close_rounded),
                         ),
                       ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      deductHint,
+                      style: const TextStyle(
+                        color: AppColors.slate,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   Padding(
@@ -905,6 +905,7 @@ class _PayFromField extends StatelessWidget {
                         for (final entry in const [
                           ('all', 'All'),
                           ('bank', 'Banks'),
+                          ('card', 'Cards'),
                           ('cash', 'Cash'),
                         ]) ...[
                           Padding(
@@ -938,14 +939,14 @@ class _PayFromField extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Text(
-                                    'No accounts yet',
+                                    'No accounts in this filter',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   const Text(
-                                    'Add a bank account or cash wallet to pay from.',
+                                    'Add a bank, card, or cash wallet — the expense amount will be deducted from it.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(color: AppColors.slate),
                                   ),
@@ -956,7 +957,7 @@ class _PayFromField extends StatelessWidget {
                                       await onAddBank();
                                     },
                                     icon: const Icon(Icons.add_rounded),
-                                    label: const Text('Add bank account'),
+                                    label: Text(addLabel),
                                   ),
                                 ],
                               ),
@@ -964,17 +965,27 @@ class _PayFromField extends StatelessWidget {
                           )
                         : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                            itemCount: filtered.length,
+                            itemCount: filtered.length + 1,
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 8),
                             itemBuilder: (context, i) {
+                              if (i == filtered.length) {
+                                return OutlinedButton.icon(
+                                  onPressed: () async {
+                                    Navigator.pop(ctx);
+                                    await onAddBank();
+                                  },
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: Text(addLabel),
+                                );
+                              }
                               final a = filtered[i];
                               final selected = a.id == selectedId;
                               final bal = Money.fromMinor(
                                 a.currentBalanceMinor,
                                 a.currency,
                               );
-                              final isCash = a.type == AccountType.cash.name;
+                              final tint = _colorFor(a);
                               return Material(
                                 color: selected
                                     ? AppColors.purpleSoft
@@ -987,24 +998,27 @@ class _PayFromField extends StatelessWidget {
                                     padding: const EdgeInsets.all(14),
                                     child: Row(
                                       children: [
+                                        Icon(
+                                          selected
+                                              ? Icons.check_circle_rounded
+                                              : Icons.radio_button_unchecked,
+                                          color: selected
+                                              ? AppColors.purple
+                                              : const Color(0xFFCBD5E1),
+                                          size: 22,
+                                        ),
+                                        const SizedBox(width: 10),
                                         Container(
                                           width: 42,
                                           height: 42,
                                           decoration: BoxDecoration(
-                                            color: (isCash
-                                                    ? AppColors.teal
-                                                    : AppColors.purple)
-                                                .withValues(alpha: 0.12),
+                                            color: tint.withValues(alpha: 0.12),
                                             borderRadius:
                                                 BorderRadius.circular(12),
                                           ),
                                           child: Icon(
-                                            isCash
-                                                ? Icons.payments_outlined
-                                                : Icons.account_balance_rounded,
-                                            color: isCash
-                                                ? AppColors.teal
-                                                : AppColors.purple,
+                                            _iconFor(a),
+                                            color: tint,
                                             size: 20,
                                           ),
                                         ),
@@ -1040,12 +1054,31 @@ class _PayFromField extends StatelessWidget {
                                           ),
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          bal.format(hide: hide, compact: true),
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 13,
-                                          ),
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              bal.format(
+                                                hide: hide,
+                                                compact: true,
+                                              ),
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            Text(
+                                              _isCard(a)
+                                                  ? 'Charge card'
+                                                  : 'Deduct',
+                                              style: TextStyle(
+                                                color: tint,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
@@ -1107,14 +1140,19 @@ class _PayFromField extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: AppColors.purple.withValues(alpha: 0.12),
+                      color: (selected == null
+                              ? AppColors.purple
+                              : _colorFor(selected))
+                          .withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      selected?.type == AccountType.cash.name
+                      selected == null
                           ? Icons.payments_outlined
-                          : Icons.account_balance_rounded,
-                      color: AppColors.purple,
+                          : _iconFor(selected),
+                      color: selected == null
+                          ? AppColors.purple
+                          : _colorFor(selected),
                       size: 18,
                     ),
                   ),
@@ -1174,6 +1212,21 @@ class _PayFromField extends StatelessWidget {
             ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, top: 6),
+          child: Text(
+            selected == null
+                ? deductHint
+                : (_isCard(selected)
+                    ? 'Will charge ${titleOf(selected)}'
+                    : 'Will deduct from ${titleOf(selected)}'),
+            style: const TextStyle(
+              color: AppColors.slate,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -1204,6 +1257,15 @@ class _ReceiptPhotoSection extends StatelessWidget {
   final VoidCallback onGallery;
   final VoidCallback onClear;
 
+  Widget _brokenReceipt() => Container(
+        color: AppColors.purpleSoft,
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.broken_image_outlined,
+          color: AppColors.purple,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1222,18 +1284,17 @@ class _ReceiptPhotoSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Image.file(
-                  File(path!),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    color: AppColors.purpleSoft,
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.broken_image_outlined,
-                      color: AppColors.purple,
-                    ),
-                  ),
-                ),
+                child: path!.startsWith('http')
+                    ? Image.network(
+                        path!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _brokenReceipt(),
+                      )
+                    : Image.file(
+                        File(path!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _brokenReceipt(),
+                      ),
               ),
             ),
             const SizedBox(height: 10),
@@ -1247,7 +1308,7 @@ class _ReceiptPhotoSection extends StatelessWidget {
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text(
-                    'Receipt attached',
+                    'Invoice / receipt attached',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,

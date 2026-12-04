@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,11 @@ import 'core/services/analytics_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // Analytics / Google sign-in degrade gracefully if Firebase isn't ready.
+  }
   await AnalyticsService.instance.init();
   await SystemChrome.setPreferredOrientations(const [
     DeviceOrientation.portraitUp,

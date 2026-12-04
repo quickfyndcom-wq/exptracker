@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -72,19 +73,38 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     }
   }
 
+  void _back(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.lavender,
-      appBar: AppBar(
-        title: const Text(
-          'Add loan',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back(context);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.lavender,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => _back(context),
+          ),
+          title: const Text(
+            'Add loan',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
           TextField(
             controller: _name,
             decoration: const InputDecoration(labelText: 'Loan name'),
@@ -166,6 +186,7 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
             child: Text(_saving ? 'Saving…' : 'Save loan'),
           ),
         ],
+        ),
       ),
     );
   }

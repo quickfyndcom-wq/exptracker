@@ -23,6 +23,7 @@ export type DashTx = {
   merchant: string | null;
   description: string | null;
   paymentMethod: string | null;
+  receiptUrl?: string | null;
   category: { id: string; name: string; colorHex: string; kind: string } | null;
   wallet: { id: string; name: string; bankName: string | null; colorHex: string } | null;
 };

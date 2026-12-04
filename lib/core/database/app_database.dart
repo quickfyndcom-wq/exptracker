@@ -203,7 +203,6 @@ class AppDatabase extends _$AppDatabase {
       'hide_amounts_in_notifications': 'true',
       'ai_insights_enabled': 'false',
       'cloud_sync_enabled': 'false',
-      'demo_mode': 'false',
       'non_mandatory_budget_minor': '0',
     };
     for (final entry in defaults.entries) {

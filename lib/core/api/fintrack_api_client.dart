@@ -98,6 +98,32 @@ class FintrackApiClient {
     return data;
   }
 
+  /// Google / Firebase ID token → SaaS session (+ trial signup if new).
+  Future<Map<String, dynamic>> loginWithGoogle({
+    required String idToken,
+  }) async {
+    final res = await _http.post(
+      _uri('/api/app/google'),
+      headers: await _headers(),
+      body: jsonEncode({'idToken': idToken}),
+    );
+    final data = await _decode(res) as Map<String, dynamic>;
+    final token = data['token'] as String?;
+    if (token == null || token.isEmpty) {
+      throw FintrackApiException('Google sign-in succeeded but no token returned');
+    }
+    await _session.saveSession(
+      token: token,
+      email: data['email'] as String?,
+      organizationName: data['organizationName'] as String?,
+    );
+    final license = data['licenseKey'] as String?;
+    if (license != null && license.isNotEmpty) {
+      await _session.saveLicense(license);
+    }
+    return data;
+  }
+
   Future<Map<String, dynamic>> me() async {
     final res = await _http.get(
       _uri('/api/app/me'),
@@ -168,6 +194,24 @@ class FintrackApiClient {
   }
 
   Future<void> logout() => _session.clear();
+
+  /// Email a notification to the linked client account (Resend via SaaS).
+  Future<void> notifyEmail({
+    required String subject,
+    required String title,
+    required String message,
+  }) async {
+    final res = await _http.post(
+      _uri('/api/app/notify'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({
+        'subject': subject,
+        'title': title,
+        'message': message,
+      }),
+    );
+    await _decode(res);
+  }
 
   /// Device id helper for license binding.
   static Future<String> deviceId() async {

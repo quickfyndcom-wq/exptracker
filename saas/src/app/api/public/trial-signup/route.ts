@@ -7,6 +7,7 @@ import {
   createSessionToken,
   setClientSessionCookie,
 } from "@/lib/auth";
+import { sendWelcomeTrialEmail } from "@/lib/email";
 import { ensureDefaultCategories } from "@/lib/org-defaults";
 
 const TRIAL_DAYS = 3;
@@ -157,6 +158,15 @@ export async function POST(req: Request) {
       organizationName: result.org.name,
     });
     await setClientSessionCookie(token);
+
+    void sendWelcomeTrialEmail({
+      to: result.user.email,
+      name: result.user.name,
+      organizationName: result.org.name,
+      licenseKey: result.license.key,
+      trialEndsAt,
+      trialDays: TRIAL_DAYS,
+    });
 
     return jsonOk(
       {

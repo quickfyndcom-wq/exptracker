@@ -12,6 +12,7 @@ const createSchema = z.object({
   merchant: z.string().optional(),
   description: z.string().optional(),
   paymentMethod: z.string().optional(),
+  receiptUrl: z.string().url().optional(),
   categoryId: z.string().optional(),
   walletId: z.string().optional(),
 });
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
           merchant: body.merchant,
           description: body.description,
           paymentMethod: body.paymentMethod,
+          receiptUrl: body.receiptUrl,
           categoryId: body.categoryId,
           walletId: body.walletId,
           createdById: session.sub,

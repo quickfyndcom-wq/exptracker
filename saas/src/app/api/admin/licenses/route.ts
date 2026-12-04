@@ -2,6 +2,7 @@ import { z } from "zod";
 import { randomBytes } from "crypto";
 import { requireAdmin } from "@/lib/auth";
 import { jsonError, jsonOk, zodMessage } from "@/lib/api";
+import { sendLicenseIssuedEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 function makeKey() {
@@ -58,6 +59,12 @@ export async function POST(req: Request) {
         entityId: license.id,
         metaJson: JSON.stringify({ key: license.key }),
       },
+    });
+    void sendLicenseIssuedEmail({
+      organizationId: body.organizationId,
+      licenseKey: license.key,
+      expiresAt: license.expiresAt,
+      deviceLabel: license.deviceLabel,
     });
     return jsonOk(license, { status: 201 });
   } catch (e) {

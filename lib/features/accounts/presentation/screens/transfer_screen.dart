@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/money.dart';
@@ -140,21 +141,40 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     }
   }
 
+  void _back(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return Scaffold(
-      backgroundColor: AppColors.lavender,
-      appBar: AppBar(
-        title: const Text(
-          'Transfer',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back(context);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.lavender,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => _back(context),
+          ),
+          title: const Text(
+            'Transfer',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
         ),
-      ),
-      body: ResponsiveBody(
-        child: ListView(
-          padding: EdgeInsets.only(bottom: bottomInset + 24),
-          children: [
+        body: ResponsiveBody(
+          child: ListView(
+            padding: EdgeInsets.only(bottom: bottomInset + 24),
+            children: [
             FinDropdown<String>(
               value: _from,
               label: 'From account',
@@ -243,6 +263,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
               onPressed: _saving ? null : _save,
             ),
           ],
+          ),
         ),
       ),
     );

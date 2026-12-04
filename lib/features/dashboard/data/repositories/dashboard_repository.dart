@@ -39,9 +39,7 @@ class CategorySpendRing {
   final String iconName;
 
   double get progress {
-    if (budgetMinor <= 0) {
-      return spentMinor <= 0 ? 0 : 0.35;
-    }
+    if (budgetMinor <= 0) return 0;
     return (spentMinor / budgetMinor).clamp(0.0, 1.0);
   }
 }

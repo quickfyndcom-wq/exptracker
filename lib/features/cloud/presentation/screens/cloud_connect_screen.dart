@@ -6,6 +6,7 @@ import '../../../../core/api/api_config.dart';
 import '../../../../core/api/cloud_session_store.dart';
 import '../../../../core/api/cloud_sync_service.dart';
 import '../../../../core/api/fintrack_api_client.dart';
+import '../../../../core/api/google_sign_in_service.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/fin_widgets.dart';
@@ -117,6 +118,31 @@ class _CloudConnectScreenState extends ConsumerState<CloudConnectScreen> {
     });
   }
 
+  Future<void> _loginWithGoogle() async {
+    await _run(() async {
+      try {
+        final idToken = await GoogleSignInService().getIdToken();
+        final data = await _api.loginWithGoogle(idToken: idToken);
+        await AnalyticsService.instance.logLogin();
+        final created = data['created'] == true;
+        setState(() {
+          _message = created
+              ? 'Google account created · ${data['email'] ?? ''} · trial license saved'
+              : 'Signed in with Google · ${data['email'] ?? ''}${data['organizationName'] != null ? ' · ${data['organizationName']}' : ''}';
+        });
+      } on StateError catch (e) {
+        if (e.message.contains('cancelled')) {
+          setState(() {
+            _error = false;
+            _message = 'Google sign-in cancelled';
+          });
+          return;
+        }
+        rethrow;
+      }
+    });
+  }
+
   Future<void> _sync() async {
     await _run(() async {
       final db = ref.read(appDatabaseProvider);
@@ -219,7 +245,39 @@ class _CloudConnectScreenState extends ConsumerState<CloudConnectScreen> {
                   'Client login',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _loginWithGoogle,
+                  icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
+                  label: const Text('Continue with Google'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    foregroundColor: AppColors.charcoal,
+                    side: BorderSide(
+                      color: AppColors.purple.withValues(alpha: 0.25),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Row(
+                  children: [
+                    Expanded(child: Divider()),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
+                        'OR EMAIL',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.slate,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                    Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,

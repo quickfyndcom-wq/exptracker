@@ -14,6 +14,34 @@ function money(minor: number, currency: string) {
   }).format(minor / 100);
 }
 
+async function uploadReceiptToImageKit(file: File): Promise<string> {
+  const authRes = await fetch("/api/client/imagekit-auth");
+  const auth = await authRes.json();
+  if (!authRes.ok) {
+    throw new Error(auth.error || "ImageKit auth failed");
+  }
+
+  const body = new FormData();
+  body.append("file", file);
+  body.append("fileName", `receipt_${Date.now()}_${file.name}`);
+  body.append("publicKey", auth.publicKey);
+  body.append("signature", auth.signature);
+  body.append("expire", String(auth.expire));
+  body.append("token", auth.token);
+  body.append("folder", auth.folder || "fintrack/receipts");
+  body.append("useUniqueFileName", "true");
+
+  const upRes = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
+    method: "POST",
+    body,
+  });
+  const upData = await upRes.json();
+  if (!upRes.ok || !upData.url) {
+    throw new Error(upData.message || "Receipt upload failed");
+  }
+  return upData.url as string;
+}
+
 export default function ClientTransactionsPage() {
   const [txs, setTxs] = useState<DashTx[]>([]);
   const [wallets, setWallets] = useState<Wallet[]>([]);
@@ -22,6 +50,8 @@ export default function ClientTransactionsPage() {
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "expense" | "income">("all");
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const [form, setForm] = useState({
     type: "expense",
     amount: "",
@@ -83,6 +113,10 @@ export default function ClientTransactionsPage() {
     setSaving(true);
     setError(null);
     try {
+      let receiptUrl: string | undefined;
+      if (receiptFile) {
+        receiptUrl = await uploadReceiptToImageKit(receiptFile);
+      }
       const res = await fetch("/api/client/transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,6 +126,7 @@ export default function ClientTransactionsPage() {
           merchant: form.merchant || undefined,
           description: form.description || undefined,
           paymentMethod: form.paymentMethod || undefined,
+          receiptUrl,
           walletId: form.walletId || undefined,
           categoryId: form.categoryId || undefined,
         }),
@@ -104,6 +139,8 @@ export default function ClientTransactionsPage() {
         merchant: "",
         description: "",
       }));
+      setReceiptFile(null);
+      setReceiptPreview(null);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Create failed");
@@ -206,6 +243,27 @@ export default function ClientTransactionsPage() {
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
         </div>
+        <div>
+          <label className="block text-sm font-bold mb-1">Invoice / receipt</label>
+          <input
+            className="input"
+            type="file"
+            accept="image/*,application/pdf"
+            onChange={(e) => {
+              const file = e.target.files?.[0] ?? null;
+              setReceiptFile(file);
+              setReceiptPreview(file ? URL.createObjectURL(file) : null);
+            }}
+          />
+          {receiptPreview && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={receiptPreview}
+              alt="Receipt preview"
+              className="mt-2 h-20 w-auto rounded-xl border border-[var(--line)] object-cover"
+            />
+          )}
+        </div>
         <div className="flex items-end">
           <button className="btn btn-primary w-full" disabled={saving}>
             {saving ? "Saving…" : "Add transaction"}
@@ -271,7 +329,25 @@ export default function ClientTransactionsPage() {
                             {tx.description}
                           </p>
                         )}
+                        {tx.receiptUrl && (
+                          <a
+                            href={tx.receiptUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 mt-1 text-sm font-bold text-[var(--brand)]"
+                          >
+                            View receipt
+                          </a>
+                        )}
                       </div>
+                      {tx.receiptUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={tx.receiptUrl}
+                          alt=""
+                          className="h-12 w-12 rounded-xl object-cover border border-[var(--line)] shrink-0"
+                        />
+                      )}
                       <div
                         className="font-extrabold whitespace-nowrap"
                         style={{
