@@ -19,7 +19,9 @@ export function middleware(req: NextRequest) {
   if (PRIVACY_ALIASES.has(pathname)) {
     const url = req.nextUrl.clone();
     url.pathname = "/privacy";
-    return NextResponse.redirect(url, 308);
+    // Rewrite (not redirect): Vercel treats some redirects as case-insensitive
+    // and browsers/store scrapers need a real 200 at /Privacy.
+    return NextResponse.rewrite(url);
   }
 
   if (!pathname.startsWith("/api/")) {
