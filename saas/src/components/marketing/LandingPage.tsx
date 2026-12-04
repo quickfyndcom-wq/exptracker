@@ -416,12 +416,16 @@ export function LandingPage() {
                 <a
                   href={androidUrl}
                   className="lp-store lp-store-android"
-                  download={androidUrl.endsWith(".apk") ? true : undefined}
+                  download={
+                    androidUrl.includes(".apk") ? "fintrack.apk" : undefined
+                  }
+                  target={androidUrl.startsWith("http") ? "_blank" : undefined}
+                  rel={androidUrl.startsWith("http") ? "noreferrer" : undefined}
                 >
                   <IconAndroid size={28} />
                   <span>
-                    <small>Get it on</small>
-                    <strong>Android</strong>
+                    <small>Download for</small>
+                    <strong>Android (APK)</strong>
                   </span>
                 </a>
                 {iosUrl ? (

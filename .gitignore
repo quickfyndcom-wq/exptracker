@@ -64,11 +64,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Mobile installers (host via Play Store / CDN — too large for git)
+# Mobile installers (prefer Play Store / CDN; allow landing APK only)
 *.apk
 *.aab
 *.ipa
-saas/public/downloads/*.apk
+!saas/public/downloads/fintrack.apk
 !saas/public/downloads/README.md
 
 # Widget Preview related
