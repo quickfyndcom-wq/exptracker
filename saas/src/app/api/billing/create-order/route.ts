@@ -28,8 +28,7 @@ export async function POST(req: Request) {
         503,
       );
     }
-
-    const session = await requireClient(req);
+    const session = await requireClient(req, { allowExpiredTrial: true });
     const body = schema.parse(await req.json());
     if (!isBillingCycle(body.cycle)) {
       return jsonError("Invalid billing cycle");

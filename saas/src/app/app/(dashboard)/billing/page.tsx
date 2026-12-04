@@ -93,6 +93,11 @@ function BillingPageInner() {
     if (searchParams.get("paid") === "1") {
       setMessage("Payment successful. Your subscription is active.");
     }
+    if (searchParams.get("expired") === "1") {
+      setMessage(
+        "Your free trial has ended. Pick a plan below to unlock FinTrack again.",
+      );
+    }
     const cycle = searchParams.get("cycle");
     if (
       cycle === "monthly" ||
@@ -162,7 +167,11 @@ function BillingPageInner() {
   return (
     <ModuleScaffold
       title="Billing"
-      subtitle="Upgrade with Razorpay after your trial — monthly, yearly, or 2 years."
+      subtitle={
+        searchParams.get("expired") === "1"
+          ? "Trial ended — pay to continue with full dashboard and mobile access."
+          : "Full access during your 3-day trial. After that, pay with Razorpay to continue."
+      }
     >
       {loading ? <p className="text-sm text-[var(--muted)]">Loading…</p> : null}
       {error ? (
@@ -199,11 +208,20 @@ function BillingPageInner() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[var(--muted)]">Renews / ends</dt>
+                  <dt className="text-[var(--muted)]">
+                    {data.subscription.status === "TRIALING"
+                      ? "Trial ends"
+                      : "Renews / ends"}
+                  </dt>
                   <dd className="font-semibold">
-                    {data.subscription.endsAt
-                      ? new Date(data.subscription.endsAt).toLocaleDateString()
-                      : "—"}
+                    {data.subscription.status === "TRIALING" &&
+                    data.subscription.trialEndsAt
+                      ? new Date(
+                          data.subscription.trialEndsAt,
+                        ).toLocaleString()
+                      : data.subscription.endsAt
+                        ? new Date(data.subscription.endsAt).toLocaleDateString()
+                        : "—"}
                   </dd>
                 </div>
               </dl>

@@ -11,7 +11,7 @@ import { razorpayConfigured } from "@/lib/razorpay";
 
 export async function GET(req: Request) {
   try {
-    const session = await requireClient(req);
+    const session = await requireClient(req, { allowExpiredTrial: true });
 
     const [subscription, plan, recentPayments] = await Promise.all([
       prisma.subscription.findFirst({

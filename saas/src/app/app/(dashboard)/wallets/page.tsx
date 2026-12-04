@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { SUPPORTED_CURRENCIES } from "@/lib/currencies";
 
 type Wallet = {
   id: string;
@@ -277,11 +278,11 @@ export default function ClientWalletsPage() {
               value={form.currency}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
             >
-              <option>AED</option>
-              <option>INR</option>
-              <option>USD</option>
-              <option>SAR</option>
-              <option>GBP</option>
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
             </select>
           </div>
         </div>

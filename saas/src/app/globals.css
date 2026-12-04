@@ -503,6 +503,110 @@ h2,
   padding: 28px 32px 48px;
 }
 
+/* —— Trial countdown / paywall —— */
+.trial-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(13, 148, 136, 0.2);
+  background: linear-gradient(90deg, #ecfdf5, #e0f2fe);
+}
+
+.trial-banner.is-expired {
+  border-color: rgba(225, 29, 72, 0.22);
+  background: linear-gradient(90deg, #fff1f2, #fff7ed);
+}
+
+.trial-banner-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.trial-banner-copy strong {
+  font-size: 14px;
+}
+
+.trial-banner-copy span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.trial-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.trial-countdown {
+  display: inline-flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(15, 61, 56, 0.06);
+  font-size: 12px;
+  font-weight: 650;
+  color: #0f766e;
+}
+
+.trial-countdown em {
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 800;
+  margin-right: 2px;
+  color: #0f172a;
+}
+
+.trial-paywall {
+  position: relative;
+  margin-bottom: 18px;
+  min-height: 220px;
+  border-radius: 18px;
+  background:
+    radial-gradient(420px 180px at 100% 0%, rgba(251, 113, 133, 0.18), transparent 55%),
+    linear-gradient(160deg, #fff7ed, #fff);
+  border: 1px solid rgba(225, 29, 72, 0.14);
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+}
+
+.trial-paywall-card {
+  max-width: 460px;
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.trial-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #be123c;
+}
+
+.trial-paywall-card h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.trial-paywall-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 /* —— Due alerts —— */
 .dash-dues {
   background: #fff;
@@ -1448,17 +1552,60 @@ h2,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  position: relative;
 }
 
 .lp-logo {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .lp-logo .brand-logo-full {
   height: 40px;
+}
+
+.lp-top-actions {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lp-menu-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  display: inline-grid;
+  place-content: center;
+  gap: 5px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.lp-menu-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #0f172a;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.lp-menu-btn.is-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.lp-menu-btn.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.lp-menu-btn.is-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 .lp-nav {
@@ -1476,6 +1623,11 @@ h2,
 
 .lp-nav a:hover {
   color: #0f172a;
+}
+
+.lp-top-cta {
+  padding: 9px 12px;
+  font-size: 13px;
 }
 
 .lp-btn {
@@ -2315,14 +2467,49 @@ h2,
     grid-template-columns: 1fr;
   }
 
-  .lp-top-inner {
-    flex-direction: column;
-    align-items: stretch;
+  .lp-logo .brand-logo-full {
+    height: 34px;
+  }
+
+  .lp-top-actions {
+    display: inline-flex;
   }
 
   .lp-nav {
-    flex-wrap: wrap;
-    gap: 10px;
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+    z-index: 50;
+  }
+
+  .lp-nav.is-open {
+    display: flex;
+  }
+
+  .lp-nav a {
+    padding: 12px 12px;
+    border-radius: 10px;
+    white-space: normal;
+  }
+
+  .lp-nav a:hover {
+    background: #f8fafc;
+  }
+
+  .lp-nav .lp-nav-cta {
+    margin-top: 6px;
+    width: 100%;
+    justify-content: center;
   }
 
   .lp-stat-a,

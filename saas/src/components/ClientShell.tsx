@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLogo";
+import { TrialAccessBanner } from "@/components/client/TrialAccessBanner";
 
 type NavItem = { href: string; label: string; icon: string };
 
@@ -198,6 +200,7 @@ export function ClientShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [trialLocked, setTrialLocked] = useState(false);
 
   async function logout() {
     await fetch("/api/auth/client-logout", { method: "POST" });
@@ -260,7 +263,10 @@ export function ClientShell({
         </div>
       </aside>
 
-      <main className="client-main">{children}</main>
+      <main className="client-main">
+        <TrialAccessBanner onLockChange={setTrialLocked} />
+        {trialLocked ? null : children}
+      </main>
     </div>
   );
 }

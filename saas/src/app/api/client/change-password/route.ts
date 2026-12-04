@@ -14,7 +14,7 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const session = await requireClient(req);
+    const session = await requireClient(req, { allowExpiredTrial: true });
     const body = schema.parse(await req.json());
     const user = await prisma.appUser.findUnique({ where: { id: session.sub } });
     if (!user || !user.isActive) return jsonError("Account not found", 404);

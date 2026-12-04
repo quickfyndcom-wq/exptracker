@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import {
@@ -73,16 +73,6 @@ export function ClientDashboard({
   const mounted = useMounted();
   const [period, setPeriod] = useState<Period>("month");
   const [hide, setHide] = useState(false);
-  const [trialLicense, setTrialLicense] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const key = sessionStorage.getItem("fintrack_trial_license");
-      if (key) setTrialLicense(key);
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   const filtered = useMemo(() => {
     const { from, to } = periodRange(period);
@@ -142,36 +132,6 @@ export function ClientDashboard({
 
   return (
     <div className="dash space-y-6">
-      {trialLicense ? (
-        <div className="dash-banner fade-up">
-          <div>
-            <strong>3-day trial started.</strong> After trial,{" "}
-            <a href="/app/billing" className="underline font-semibold">
-              pay with Razorpay
-            </a>{" "}
-            — from AED 29/month.
-            <span className="dash-banner-key">
-              {" "}
-              Mobile license: <code className="display text-sm">{trialLicense}</code>
-            </span>
-          </div>
-          <button
-            type="button"
-            className="dash-banner-dismiss"
-            onClick={() => {
-              try {
-                sessionStorage.removeItem("fintrack_trial_license");
-              } catch {
-                /* ignore */
-              }
-              setTrialLicense(null);
-            }}
-          >
-            Dismiss
-          </button>
-        </div>
-      ) : null}
-
       <DueAlertsBanner />
 
       <section className="dash-hero fade-up">

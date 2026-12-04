@@ -18,7 +18,7 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const session = await requireClient(req);
+    const session = await requireClient(req, { allowExpiredTrial: true });
     const body = schema.parse(await req.json());
 
     const ok = verifyPaymentSignature({

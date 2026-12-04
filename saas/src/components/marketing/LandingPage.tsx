@@ -29,7 +29,7 @@ import { androidAppUrl, iosAppUrl } from "@/lib/app-downloads";
 
 const FEATURE_CHIPS = [
   "Multi-wallet",
-  "AED + INR",
+  "AED · USD · INR+",
   "Salary confirm",
   "Budgets",
   "Savings goals",
@@ -46,13 +46,14 @@ const FEATURES = [
   {
     title: "Multi-wallet money",
     detail:
-      "Banks, cash, salary, cards, and digital wallets — each with country and currency.",
+      "Banks, cash, salary, cards, and digital wallets — AED, USD, INR, EUR, GBP, Gulf currencies, and more.",
     Icon: IconWallet,
     tone: "mint",
   },
   {
     title: "Transfers & FX",
-    detail: "Move money same-currency or cross-currency, with optional fees tracked.",
+    detail:
+      "Move money same-currency or cross-currency (including USD), with optional fees tracked.",
     Icon: IconTransfer,
     tone: "sky",
   },
@@ -155,6 +156,7 @@ export function LandingPage() {
   const router = useRouter();
   const androidUrl = androidAppUrl();
   const iosUrl = iosAppUrl();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -164,6 +166,10 @@ export function LandingPage() {
     password: "",
     country: "AE",
   });
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
 
   async function onTrial(e: FormEvent) {
     e.preventDefault();
@@ -197,18 +203,53 @@ export function LandingPage() {
     <div className="lp">
       <header className="lp-top">
         <div className="lp-wrap lp-top-inner">
-          <a href="#top" className="lp-logo" aria-label="FinTrack">
+          <a href="#top" className="lp-logo" aria-label="FinTrack" onClick={closeMenu}>
             <BrandLogo priority />
           </a>
-          <nav className="lp-nav">
-            <a href="#features">Features</a>
-            <a href="#how">How it works</a>
-            <a href="#download">Get the app</a>
-            <a href="#pricing">Pricing</a>
-            <Link href="/app/login" className="lp-nav-link">
+
+          <div className="lp-top-actions">
+            <a href="#trial" className="lp-btn lp-btn-primary lp-top-cta" onClick={closeMenu}>
+              Start trial
+            </a>
+            <button
+              type="button"
+              className={`lp-menu-btn${menuOpen ? " is-open" : ""}`}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="lp-nav"
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
+
+          <nav
+            id="lp-nav"
+            className={`lp-nav${menuOpen ? " is-open" : ""}`}
+            aria-label="Primary"
+          >
+            <a href="#features" onClick={closeMenu}>
+              Features
+            </a>
+            <a href="#how" onClick={closeMenu}>
+              How it works
+            </a>
+            <a href="#download" onClick={closeMenu}>
+              Get the app
+            </a>
+            <a href="#pricing" onClick={closeMenu}>
+              Pricing
+            </a>
+            <Link href="/app/login" className="lp-nav-link" onClick={closeMenu}>
               Sign in
             </Link>
-            <a href="#trial" className="lp-btn lp-btn-primary">
+            <a
+              href="#trial"
+              className="lp-btn lp-btn-primary lp-nav-cta"
+              onClick={closeMenu}
+            >
               Start trial
             </a>
           </nav>
@@ -219,7 +260,7 @@ export function LandingPage() {
         <section className="lp-hero">
           <div className="lp-wrap lp-hero-grid">
             <div className="lp-hero-copy">
-              <p className="lp-badge">Gulf ↔ India · Web + mobile</p>
+              <p className="lp-badge">AED · USD · INR &amp; more · Web + mobile</p>
               <h1 className="lp-brand">FinTrack</h1>
               <p className="lp-headline">
                 Money across wallets, countries, and family — finally clear.
@@ -262,8 +303,8 @@ export function LandingPage() {
                 />
               </div>
               <div className="lp-stat lp-stat-a">
-                <span>Built for</span>
-                <strong>Gulf ↔ India</strong>
+                <span>Currencies</span>
+                <strong>USD · AED · INR+</strong>
               </div>
               <div className="lp-stat lp-stat-b">
                 <span>Billing</span>
@@ -301,8 +342,8 @@ export function LandingPage() {
             <span>Finance modules</span>
           </Reveal>
           <Reveal className="lp-stat-card c-amber" delay={180}>
-            <strong>AED + INR</strong>
-            <span>Multi-currency</span>
+            <strong>USD · AED · INR+</strong>
+            <span>Multi-currency wallets</span>
           </Reveal>
         </section>
 
@@ -311,8 +352,9 @@ export function LandingPage() {
             <p className="lp-kicker">Features</p>
             <h2>Everything for real multi-wallet life</h2>
             <p>
-              Wallets, salary, budgets, debt, remittances, bills, planner, reports —
-              same modules on web and mobile.
+              Track money in AED, USD, INR, EUR, GBP, and Gulf currencies —
+              wallets, salary, budgets, debt, remittances, bills, planner, reports
+              on web and mobile.
             </p>
           </Reveal>
           <div className="lp-features">

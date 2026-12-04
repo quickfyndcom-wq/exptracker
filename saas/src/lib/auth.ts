@@ -146,7 +146,13 @@ export async function requireAdmin() {
   return session;
 }
 
-export async function requireClient(req?: Request) {
+export async function requireClient(
+  req?: Request,
+  opts?: {
+    /** Billing / account / entitlement routes stay open after trial ends. */
+    allowExpiredTrial?: boolean;
+  },
+) {
   const session = await readClientSessionFromRequest(req);
   if (!session) throw new Error("UNAUTHORIZED");
 
@@ -156,6 +162,18 @@ export async function requireClient(req?: Request) {
   if (!org || org.status === "SUSPENDED" || org.status === "CANCELLED") {
     throw new Error("ORG_SUSPENDED");
   }
+
+  if (!opts?.allowExpiredTrial) {
+    const { getOrgEntitlement } = await import("@/lib/entitlement");
+    const entitlement = await getOrgEntitlement(session.organizationId);
+    if (!entitlement.accessAllowed && entitlement.mustPay) {
+      throw new Error("TRIAL_EXPIRED");
+    }
+    if (!entitlement.accessAllowed) {
+      throw new Error("ORG_SUSPENDED");
+    }
+  }
+
   return session;
 }
 
