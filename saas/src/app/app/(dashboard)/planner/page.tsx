@@ -45,7 +45,8 @@ export default function PlannerPage() {
 
   useEffect(() => {
     void load();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when month changes
+  }, [monthKey]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
