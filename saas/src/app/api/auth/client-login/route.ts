@@ -31,8 +31,10 @@ export async function POST(req: Request) {
       role: user.role,
       organizationId: user.organizationId,
       organizationName: user.organization.name,
+      mustResetPassword: user.mustResetPassword,
       kind: "client",
       token,
+      redirectTo: user.mustResetPassword ? "/app/account?reset=1" : "/app",
     });
   } catch (e) {
     if (e instanceof Error && e.message === "ORG_SUSPENDED") {

@@ -22,6 +22,7 @@ const links = [
   { href: "/app/debts", label: "Borrowed" },
   { href: "/app/reports", label: "Reports" },
   { href: "/app/billing", label: "Billing" },
+  { href: "/app/account", label: "Account" },
 ];
 
 export function ClientShell({

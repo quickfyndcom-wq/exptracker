@@ -82,6 +82,7 @@ export async function POST(
         role: body.role,
         passwordHash,
         isActive: true,
+        mustResetPassword: true,
         invitedAt: new Date(),
       },
     });

@@ -21,13 +21,16 @@ function ClientLoginInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setInfo(null);
     try {
       const res = await fetch("/api/auth/client-login", {
         method: "POST",
@@ -36,12 +39,43 @@ function ClientLoginInner() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Login failed");
-      router.push(next.startsWith("/") ? next : "/app");
+      if (data.mustResetPassword) {
+        router.push("/app/account?reset=1");
+      } else {
+        const dest = next.startsWith("/") ? next : "/app";
+        router.push(data.redirectTo || dest);
+      }
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function onForgot() {
+    if (!email.trim()) {
+      setError("Enter your email above, then tap Forgot password");
+      return;
+    }
+    setForgotLoading(true);
+    setError(null);
+    setInfo(null);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not send reset email");
+      setInfo(
+        "If that email is registered, we sent a reset link. Check your inbox.",
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send reset email");
+    } finally {
+      setForgotLoading(false);
     }
   }
 
@@ -73,7 +107,7 @@ function ClientLoginInner() {
     }
   }
 
-  const busy = loading || googleLoading;
+  const busy = loading || googleLoading || forgotLoading;
 
   return (
     <main className="min-h-screen grid place-items-center p-6">
@@ -122,7 +156,17 @@ function ClientLoginInner() {
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-          <label className="block text-sm font-bold mb-1.5">Password</label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-sm font-bold">Password</label>
+            <button
+              type="button"
+              className="text-xs font-bold text-[var(--brand-deep)]"
+              disabled={busy}
+              onClick={() => void onForgot()}
+            >
+              {forgotLoading ? "Sending…" : "Forgot password?"}
+            </button>
+          </div>
           <input
             className="input mb-5"
             type="password"
@@ -134,6 +178,9 @@ function ClientLoginInner() {
           />
           {error && (
             <p className="mb-4 text-sm font-bold text-[var(--warn)]">{error}</p>
+          )}
+          {info && (
+            <p className="mb-4 text-sm font-bold text-[var(--brand-deep)]">{info}</p>
           )}
           <button className="btn btn-primary w-full" disabled={busy}>
             {loading ? "Signing in…" : "Open dashboard"}

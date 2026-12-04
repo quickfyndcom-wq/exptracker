@@ -263,6 +263,7 @@ export async function sendUserInviteEmail(input: {
   organizationName: string;
   tempPassword: string;
   role: string;
+  licenseKey?: string | null;
 }) {
   const login = `${appUrl()}/app/login`;
   return sendEmail({
@@ -271,13 +272,38 @@ export async function sendUserInviteEmail(input: {
     title: `Welcome, ${input.name.split(" ")[0] || "there"}`,
     htmlBody: `
       <p>You were added to <strong>${input.organizationName}</strong> on FinTrack (${input.role}).</p>
-      <p><strong>Email:</strong> ${input.to}</p>
+      <p><strong>Login email:</strong> ${input.to}</p>
       <p><strong>Temporary password:</strong></p>
       <p style="font-family:ui-monospace,monospace;background:#F3F0F8;padding:12px 14px;border-radius:12px;font-weight:700;">${input.tempPassword}</p>
-      <p>Sign in and change your password after first login.</p>
+      ${
+        input.licenseKey
+          ? `<p style="margin:18px 0 8px;"><strong>Mobile license key</strong></p>
+      <p style="font-family:ui-monospace,monospace;background:#F3F0F8;padding:12px 14px;border-radius:12px;font-weight:700;">${input.licenseKey}</p>`
+          : ""
+      }
+      <p>Sign in, then set a new password under <strong>Account</strong>. You can also use Forgot password on the login page.</p>
       <p style="margin-top:20px;"><a href="${login}" style="display:inline-block;background:#7C6CF0;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700;">Sign in</a></p>
     `,
-    text: `FinTrack invite for ${input.organizationName}. Login: ${login} Email: ${input.to} Password: ${input.tempPassword}`,
-    idempotencyKey: `invite/${input.to}/${input.organizationName}`,
+    text: `FinTrack invite for ${input.organizationName}. Login: ${login} Email: ${input.to} Password: ${input.tempPassword}${input.licenseKey ? ` License: ${input.licenseKey}` : ""}`,
+    idempotencyKey: `invite/${input.to}/${input.organizationName}/${Date.now()}`,
+  });
+}
+
+export async function sendPasswordResetEmail(input: {
+  to: string;
+  name?: string;
+  resetUrl: string;
+}) {
+  return sendEmail({
+    to: input.to,
+    subject: "Reset your FinTrack password",
+    title: "Password reset",
+    htmlBody: `
+      <p>Hi${input.name ? ` ${input.name.split(" ")[0]}` : ""},</p>
+      <p>We received a request to reset your FinTrack password. This link expires in 1 hour.</p>
+      <p style="margin-top:20px;"><a href="${input.resetUrl}" style="display:inline-block;background:#7C6CF0;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700;">Choose a new password</a></p>
+      <p style="margin-top:16px;font-size:13px;color:#8B8499;">If you didn’t ask for this, you can ignore this email.</p>
+    `,
+    text: `Reset your FinTrack password: ${input.resetUrl}`,
   });
 }

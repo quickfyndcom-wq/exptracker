@@ -38,6 +38,13 @@ export default function ClientsPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [inviteResult, setInviteResult] = useState<{
+    email: string;
+    tempPassword: string;
+    licenseKey: string;
+    inviteEmailed: boolean;
+    orgName: string;
+  } | null>(null);
   const [form, setForm] = useState({
     name: "",
     contactEmail: "",
@@ -109,6 +116,15 @@ export default function ClientsPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Create failed");
+      if (data.owner?.tempPassword) {
+        setInviteResult({
+          email: data.owner.email,
+          tempPassword: data.owner.tempPassword,
+          licenseKey: data.licenseKey,
+          inviteEmailed: Boolean(data.inviteEmailed),
+          orgName: data.name,
+        });
+      }
       const trialPlan = plans.find((p) => p.isTrial || p.code === "trial");
       setForm({
         name: "",
@@ -131,9 +147,41 @@ export default function ClientsPage() {
       <div>
         <h1 className="display text-4xl tracking-tight">Clients</h1>
         <p className="text-[var(--muted)] mt-1">
-          Onboard organizations on Trial or paid plans.
+          Onboard organizations on Trial or paid plans. We create a login user,
+          email the invite with a temporary password, and issue a mobile license.
         </p>
       </div>
+
+      {inviteResult && (
+        <div className="card p-5 border border-[var(--brand)] bg-[rgba(15,159,134,0.06)] space-y-2">
+          <p className="font-extrabold text-lg">Client invite ready</p>
+          <p className="text-sm">
+            {inviteResult.inviteEmailed
+              ? `Email sent to ${inviteResult.email}`
+              : `Email may not have sent — share these credentials with ${inviteResult.email}`}
+          </p>
+          <p className="text-sm">
+            <strong>Org:</strong> {inviteResult.orgName}
+          </p>
+          <p className="text-sm font-mono">
+            <strong>Password:</strong> {inviteResult.tempPassword}
+          </p>
+          <p className="text-sm font-mono">
+            <strong>License:</strong> {inviteResult.licenseKey}
+          </p>
+          <p className="text-sm text-[var(--muted)]">
+            Login: <code>/app/login</code> · they should change password under
+            Account (or use Forgot password).
+          </p>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setInviteResult(null)}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <form onSubmit={onCreate} className="card p-5 grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">

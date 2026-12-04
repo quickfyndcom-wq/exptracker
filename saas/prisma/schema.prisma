@@ -73,20 +73,22 @@ model Organization {
 }
 
 model AppUser {
-  id             String        @id @default(cuid())
-  organizationId String
-  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  email          String
-  name           String
-  role           String        @default("CLIENT_ADMIN")
-  passwordHash   String?
-  isActive       Boolean       @default(true)
-  invitedAt      DateTime?
-  lastLoginAt    DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  licenses       License[]
-  transactions   Transaction[]
+  id                String        @id @default(cuid())
+  organizationId    String
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email             String
+  name              String
+  role              String        @default("CLIENT_ADMIN")
+  passwordHash      String?
+  isActive          Boolean       @default(true)
+  /// Force password change after invite / admin reset
+  mustResetPassword Boolean       @default(false)
+  invitedAt         DateTime?
+  lastLoginAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  licenses          License[]
+  transactions      Transaction[]
 
   @@unique([organizationId, email])
   @@index([email])

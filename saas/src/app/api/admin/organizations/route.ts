@@ -1,9 +1,14 @@
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { randomBytes } from "crypto";
+import {
+  generateTempPassword,
+  hashPassword,
+  requireAdmin,
+} from "@/lib/auth";
 import { jsonError, jsonOk, slugify, zodMessage } from "@/lib/api";
+import { sendUserInviteEmail } from "@/lib/email";
 import { ensureDefaultCategories } from "@/lib/org-defaults";
 import { prisma } from "@/lib/prisma";
-import { randomBytes } from "crypto";
 
 const createSchema = z.object({
   name: z.string().min(2),
@@ -14,7 +19,14 @@ const createSchema = z.object({
   notes: z.string().optional(),
   status: z.enum(["ACTIVE", "SUSPENDED", "TRIAL", "CANCELLED"]).default("TRIAL"),
   trialDays: z.number().int().min(1).max(365).optional(),
+  ownerName: z.string().min(2).max(80).optional(),
 });
+
+function makeLicenseKey() {
+  return `FT-${randomBytes(4).toString("hex").toUpperCase()}-${randomBytes(4)
+    .toString("hex")
+    .toUpperCase()}`;
+}
 
 export async function GET() {
   try {
@@ -43,70 +55,151 @@ export async function POST(req: Request) {
   try {
     const session = await requireAdmin();
     const body = createSchema.parse(await req.json());
+    const email = body.contactEmail.toLowerCase().trim();
+
+    const existingUser = await prisma.appUser.findFirst({ where: { email } });
+    if (existingUser) {
+      return jsonError(
+        "A user with this email already exists. Use Manage → invite, or a different email.",
+        409,
+      );
+    }
+
     let slug = slugify(body.name);
     const exists = await prisma.organization.findUnique({ where: { slug } });
     if (exists) slug = `${slug}-${randomBytes(2).toString("hex")}`;
 
-    const org = await prisma.organization.create({
-      data: {
-        name: body.name,
-        slug,
-        contactEmail: body.contactEmail,
-        contactPhone: body.contactPhone,
-        country: body.country,
-        status: body.status,
-        notes: body.notes,
-      },
-    });
+    const ownerName = body.ownerName?.trim() || body.name.trim();
+    const tempPassword = generateTempPassword();
+    const passwordHash = await hashPassword(tempPassword);
+    const licenseKey = makeLicenseKey();
 
-    await ensureDefaultCategories(prisma, org.id);
+    const created = await prisma.$transaction(async (db) => {
+      const org = await db.organization.create({
+        data: {
+          name: body.name,
+          slug,
+          contactEmail: email,
+          contactPhone: body.contactPhone,
+          country: body.country,
+          status: body.status,
+          notes: body.notes,
+        },
+      });
 
-    if (body.planId) {
-      const plan = await prisma.plan.findUnique({ where: { id: body.planId } });
-      if (plan) {
-        const isTrial = body.status === "TRIAL" || plan.isTrial;
-        const days =
-          body.trialDays ??
-          (plan.trialDays > 0 ? plan.trialDays : 14);
-        await prisma.subscription.create({
-          data: {
-            organizationId: org.id,
-            planId: plan.id,
-            status: isTrial ? "TRIALING" : "ACTIVE",
-            billingCycle: "monthly",
-            trialEndsAt: isTrial
-              ? new Date(Date.now() + 1000 * 60 * 60 * 24 * days)
-              : null,
-            endsAt: new Date(
-              Date.now() + 1000 * 60 * 60 * 24 * (isTrial ? days : 30),
-            ),
-          },
-        });
-        if (isTrial && org.status !== "TRIAL") {
-          await prisma.organization.update({
-            where: { id: org.id },
-            data: { status: "TRIAL" },
+      await ensureDefaultCategories(db, org.id);
+
+      if (body.planId) {
+        const plan = await db.plan.findUnique({ where: { id: body.planId } });
+        if (plan) {
+          const isTrial = body.status === "TRIAL" || plan.isTrial;
+          const days =
+            body.trialDays ?? (plan.trialDays > 0 ? plan.trialDays : 14);
+          await db.subscription.create({
+            data: {
+              organizationId: org.id,
+              planId: plan.id,
+              status: isTrial ? "TRIALING" : "ACTIVE",
+              billingCycle: "monthly",
+              trialEndsAt: isTrial
+                ? new Date(Date.now() + 1000 * 60 * 60 * 24 * days)
+                : null,
+              endsAt: new Date(
+                Date.now() + 1000 * 60 * 60 * 24 * (isTrial ? days : 30),
+              ),
+            },
           });
+          if (isTrial && org.status !== "TRIAL") {
+            await db.organization.update({
+              where: { id: org.id },
+              data: { status: "TRIAL" },
+            });
+          }
         }
       }
-    }
 
-    await prisma.auditLog.create({
-      data: {
-        actorEmail: session.email,
-        action: "organization.create",
-        entityType: "Organization",
-        entityId: org.id,
-        metaJson: JSON.stringify({ name: org.name }),
-      },
+      const user = await db.appUser.create({
+        data: {
+          organizationId: org.id,
+          email,
+          name: ownerName,
+          role: "CLIENT_ADMIN",
+          passwordHash,
+          isActive: true,
+          mustResetPassword: true,
+          invitedAt: new Date(),
+        },
+      });
+
+      const license = await db.license.create({
+        data: {
+          key: licenseKey,
+          organizationId: org.id,
+          userId: user.id,
+          status: "ACTIVE",
+          deviceLabel: "Owner device",
+          expiresAt:
+            body.status === "TRIAL"
+              ? new Date(
+                  Date.now() +
+                    1000 *
+                      60 *
+                      60 *
+                      24 *
+                      (body.trialDays ?? 14),
+                )
+              : new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
+        },
+      });
+
+      await db.auditLog.create({
+        data: {
+          actorEmail: session.email,
+          action: "organization.create",
+          entityType: "Organization",
+          entityId: org.id,
+          metaJson: JSON.stringify({
+            name: org.name,
+            ownerEmail: email,
+            licenseKey,
+          }),
+        },
+      });
+
+      return { org, user, license };
     });
 
-    return jsonOk(org, { status: 201 });
+    const emailResult = await sendUserInviteEmail({
+      to: email,
+      name: ownerName,
+      organizationName: created.org.name,
+      tempPassword,
+      role: "CLIENT_ADMIN",
+      licenseKey,
+    });
+
+    return jsonOk(
+      {
+        ...created.org,
+        owner: {
+          id: created.user.id,
+          email,
+          name: ownerName,
+          tempPassword,
+          mustResetPassword: true,
+        },
+        licenseKey,
+        inviteEmailed: !("skipped" in emailResult && emailResult.skipped),
+        loginUrl: "/app/login",
+      },
+      { status: 201 },
+    );
   } catch (e) {
     if (e instanceof Error && e.message === "UNAUTHORIZED") {
       return jsonError("Unauthorized", 401);
     }
     if (e instanceof z.ZodError) return jsonError(zodMessage(e));
+    console.error("admin/organizations POST", e);
     return jsonError("Failed to create organization", 500);
   }
 }
