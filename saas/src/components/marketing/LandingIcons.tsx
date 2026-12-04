@@ -205,3 +205,59 @@ export function IconCheck({ className, size = 18 }: IconProps) {
     </Svg>
   );
 }
+
+export function IconAndroid({ className, size }: IconProps) {
+  return (
+    <Svg className={className} size={size}>
+      <path
+        d="M7.5 9.5 5 5.5M16.5 9.5 19 5.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <rect x="6" y="9" width="12" height="9" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M9 18.5v2M15 18.5v2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="10" cy="12.5" r="0.9" fill="currentColor" />
+      <circle cx="14" cy="12.5" r="0.9" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function IconApple({ className, size }: IconProps) {
+  return (
+    <Svg className={className} size={size}>
+      <path
+        d="M16.5 12.2c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.7-1.7-3.3-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.2 1.2-.1 1.6-.7 3-.7s1.8.7 3 .7 2-.1 2.9-2.2c.6-.9 1.1-1.8 1.4-2.8-3.3-1.2-3.8-5.7-1.8-7.5Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14.6 5.4c.6-.8 1.1-1.8.9-2.9-1 .1-2.1.7-2.7 1.5-.6.7-1.1 1.8-.9 2.8 1-.1 2-.6 2.7-1.4Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function IconDownload({ className, size }: IconProps) {
+  return (
+    <Svg className={className} size={size}>
+      <path
+        d="M12 4v10M8 10l4 4 4-4"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 18h14"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}

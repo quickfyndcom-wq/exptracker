@@ -156,7 +156,7 @@ class _CloudConnectScreenState extends ConsumerState<CloudConnectScreen> {
         _message =
             'Synced ${result.wallets} wallets · ${result.transactions} tx · '
             '${result.budgets} budgets · ${result.savings} savings · '
-            '${result.income} income';
+            '${result.income} income · ${result.alerts} due alerts';
       });
     });
   }

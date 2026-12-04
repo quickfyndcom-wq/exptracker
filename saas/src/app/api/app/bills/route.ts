@@ -1,1 +1,1 @@
-export { GET, POST } from "@/app/api/client/bills/route";
+export { GET, POST, PATCH } from "@/app/api/client/bills/route";

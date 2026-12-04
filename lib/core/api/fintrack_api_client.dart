@@ -185,6 +185,27 @@ class FintrackApiClient {
   Future<List<dynamic>> remittances() => _list('/api/app/remittances');
   Future<List<dynamic>> bills() => _list('/api/app/bills');
 
+  /// In-app due alerts + open dues (upcoming / overdue).
+  Future<Map<String, dynamic>> notifications({bool refresh = false}) async {
+    final path =
+        refresh ? '/api/app/notifications?refresh=1' : '/api/app/notifications';
+    final res = await _http.get(
+      _uri(path),
+      headers: await _headers(auth: true),
+    );
+    return await _decode(res) as Map<String, dynamic>;
+  }
+
+  Future<void> markNotificationsRead(List<String> ids) async {
+    if (ids.isEmpty) return;
+    final res = await _http.patch(
+      _uri('/api/app/notifications'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({'ids': ids, 'read': true}),
+    );
+    await _decode(res);
+  }
+
   Future<Map<String, dynamic>> debtSummary() async {
     final res = await _http.get(
       _uri('/api/app/debt-summary'),

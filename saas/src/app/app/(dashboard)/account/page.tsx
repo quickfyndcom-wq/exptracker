@@ -72,16 +72,17 @@ function AccountInner() {
   }
 
   return (
-    <div className="space-y-7 max-w-xl">
+    <div className="space-y-7 max-w-2xl">
       <div>
-        <h1 className="display text-4xl">Account</h1>
+        <p className="module-kicker">Settings</p>
+        <h1 className="display text-4xl mt-1">Account</h1>
         <p className="text-[var(--muted)] mt-1">
           Profile and password for {me?.organizationName ?? "your organization"}.
         </p>
       </div>
 
       {(forceReset || me?.mustResetPassword) && (
-        <div className="card p-4 border border-[var(--warn)] bg-[rgba(226,92,74,0.06)]">
+        <div className="panel p-5 border border-[var(--warn)] bg-[rgba(226,92,74,0.06)]">
           <p className="font-bold">Please set a new password</p>
           <p className="text-sm text-[var(--muted)] mt-1">
             You signed in with a temporary invite password. Choose your own
@@ -90,13 +91,25 @@ function AccountInner() {
         </div>
       )}
 
-      <div className="card p-5 space-y-2">
-        <p className="text-sm text-[var(--muted)]">Signed in as</p>
-        <p className="font-extrabold text-lg">{me?.name ?? "…"}</p>
-        <p className="text-sm">{me?.email ?? ""}</p>
+      <div className="panel p-6 flex items-center gap-4">
+        <span
+          className="grid place-items-center h-14 w-14 rounded-2xl text-lg font-bold shrink-0"
+          style={{
+            background: "linear-gradient(135deg, #5eead4, #38bdf8)",
+            color: "#042f2e",
+          }}
+          aria-hidden
+        >
+          {(me?.name?.trim()?.[0] || "U").toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm text-[var(--muted)]">Signed in as</p>
+          <p className="font-extrabold text-lg truncate">{me?.name ?? "…"}</p>
+          <p className="text-sm truncate">{me?.email ?? ""}</p>
+        </div>
       </div>
 
-      <form onSubmit={onSubmit} className="card p-5 space-y-4">
+      <form onSubmit={onSubmit} className="panel p-6 space-y-4">
         <h2 className="font-extrabold text-lg">Change password</h2>
         <div>
           <label className="block text-sm font-bold mb-1">Current password</label>

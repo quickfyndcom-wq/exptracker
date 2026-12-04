@@ -17,7 +17,9 @@ import {
   CategoryChart,
   CompareChart,
   TrendChart,
+  WalletMixChart,
 } from "@/components/client/DashboardCharts";
+import { DueAlertsBanner } from "@/components/client/DueAlertsBanner";
 import { useMounted } from "@/hooks/useMounted";
 
 type Wallet = {
@@ -30,19 +32,11 @@ type Wallet = {
   colorHex: string;
 };
 
-type ChartKind = "trend" | "compare" | "categories";
-
 const periods: { id: Period; label: string }[] = [
   { id: "day", label: "Day" },
   { id: "week", label: "Week" },
   { id: "month", label: "Month" },
   { id: "year", label: "Year" },
-];
-
-const charts: { id: ChartKind; label: string }[] = [
-  { id: "trend", label: "Trend" },
-  { id: "compare", label: "Compare" },
-  { id: "categories", label: "Categories" },
 ];
 
 type BudgetCard = {
@@ -78,7 +72,6 @@ export function ClientDashboard({
 }) {
   const mounted = useMounted();
   const [period, setPeriod] = useState<Period>("month");
-  const [chartKind, setChartKind] = useState<ChartKind>("trend");
   const [hide, setHide] = useState(false);
   const [trialLicense, setTrialLicense] = useState<string | null>(null);
 
@@ -106,6 +99,16 @@ export function ClientDashboard({
   const trend = useMemo(() => buildTrend(filtered, period), [filtered, period]);
   const categories = useMemo(() => buildCategorySpend(filtered), [filtered]);
   const history = useMemo(() => groupHistory(filtered).slice(0, 8), [filtered]);
+  const walletMix = useMemo(() => {
+    const palette = ["#0d9488", "#2563eb", "#e11d48", "#d97706", "#0891b2", "#059669"];
+    return wallets
+      .filter((w) => w.balanceMinor > 0)
+      .map((w, i) => ({
+        name: w.name,
+        color: w.colorHex || palette[i % palette.length],
+        value: w.balanceMinor / 100,
+      }));
+  }, [wallets]);
 
   const mask = (value: string) => (hide ? "••••••" : value);
   const firstName = userName.split(" ")[0] || userName;
@@ -168,6 +171,8 @@ export function ClientDashboard({
           </button>
         </div>
       ) : null}
+
+      <DueAlertsBanner />
 
       <section className="dash-hero fade-up">
         <div className="dash-hero-copy">
@@ -322,40 +327,67 @@ export function ClientDashboard({
         </div>
       </section>
 
-      <section className="dash-panel dash-chart fade-up fade-up-delay-3">
-        <div className="dash-panel-head">
-          <div>
-            <h2>Cashflow</h2>
-            <p>Trend, compare, and categories for this period.</p>
+      <section className="dash-charts-grid fade-up fade-up-delay-3">
+        <article className="dash-panel dash-chart">
+          <div className="dash-panel-head">
+            <div>
+              <h2>Cashflow trend</h2>
+              <p>Income vs expenses over time.</p>
+            </div>
+            <div className="dash-legend">
+              <span className="is-income">Income</span>
+              <span className="is-expense">Expense</span>
+            </div>
           </div>
-          <div className="dash-seg is-compact" role="tablist" aria-label="Chart">
-            {charts.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={chartKind === c.id}
-                onClick={() => setChartKind(c.id)}
-                className={`dash-seg-btn${chartKind === c.id ? " is-on" : ""}`}
-              >
-                {c.label}
-              </button>
-            ))}
+          {!mounted ? (
+            <div className="dash-chart-loading">Loading chart…</div>
+          ) : (
+            <TrendChart data={trend} />
+          )}
+        </article>
+
+        <article className="dash-panel dash-chart">
+          <div className="dash-panel-head">
+            <div>
+              <h2>Period compare</h2>
+              <p>Side-by-side bars for this range.</p>
+            </div>
           </div>
-        </div>
-        {!mounted ? (
-          <div className="dash-chart-loading">Loading chart…</div>
-        ) : (
-          <>
-            {chartKind === "trend" && <TrendChart data={trend} />}
-            {chartKind === "compare" && <CompareChart data={trend} />}
-            {chartKind === "categories" && <CategoryChart data={categories} />}
-          </>
-        )}
-        <div className="dash-legend">
-          <span className="is-income">Income</span>
-          <span className="is-expense">Expense</span>
-        </div>
+          {!mounted ? (
+            <div className="dash-chart-loading">Loading chart…</div>
+          ) : (
+            <CompareChart data={trend} />
+          )}
+        </article>
+
+        <article className="dash-panel dash-chart">
+          <div className="dash-panel-head">
+            <div>
+              <h2>Spend by category</h2>
+              <p>Where money went this {period}.</p>
+            </div>
+          </div>
+          {!mounted ? (
+            <div className="dash-chart-loading">Loading chart…</div>
+          ) : (
+            <CategoryChart data={categories} />
+          )}
+        </article>
+
+        <article className="dash-panel dash-chart">
+          <div className="dash-panel-head">
+            <div>
+              <h2>Wallet mix</h2>
+              <p>Share of balances across wallets.</p>
+            </div>
+            <Link href="/app/wallets">Manage</Link>
+          </div>
+          {!mounted ? (
+            <div className="dash-chart-loading">Loading chart…</div>
+          ) : (
+            <WalletMixChart data={walletMix} />
+          )}
+        </article>
       </section>
 
       <section className="dash-panel dash-history fade-up fade-up-delay-4">

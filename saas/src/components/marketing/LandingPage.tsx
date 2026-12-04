@@ -7,12 +7,15 @@ import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Reveal } from "@/components/marketing/Reveal";
 import {
+  IconAndroid,
+  IconApple,
   IconBills,
   IconBudget,
   IconCalendar,
   IconCheck,
   IconDebt,
   IconDevices,
+  IconDownload,
   IconIncome,
   IconLock,
   IconPlanner,
@@ -22,6 +25,7 @@ import {
   IconTransfer,
   IconWallet,
 } from "@/components/marketing/LandingIcons";
+import { androidAppUrl, iosAppUrl } from "@/lib/app-downloads";
 
 const FEATURE_CHIPS = [
   "Multi-wallet",
@@ -149,6 +153,8 @@ const STEPS = [
 
 export function LandingPage() {
   const router = useRouter();
+  const androidUrl = androidAppUrl();
+  const iosUrl = iosAppUrl();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -197,6 +203,7 @@ export function LandingPage() {
           <nav className="lp-nav">
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
+            <a href="#download">Get the app</a>
             <a href="#pricing">Pricing</a>
             <Link href="/app/login" className="lp-nav-link">
               Sign in
@@ -226,8 +233,8 @@ export function LandingPage() {
                 <a href="#trial" className="lp-btn lp-btn-light">
                   Start 3-day trial
                 </a>
-                <a href="#features" className="lp-btn lp-btn-outline">
-                  Explore features
+                <a href="#download" className="lp-btn lp-btn-outline">
+                  <IconDownload size={16} /> Download the app
                 </a>
               </div>
               <ul className="lp-checks">
@@ -382,6 +389,81 @@ export function LandingPage() {
               </Reveal>
             ))}
           </div>
+        </section>
+
+        <section id="download" className="lp-wrap lp-section">
+          <Reveal className="lp-download">
+            <div className="lp-download-copy">
+              <p className="lp-kicker">Mobile app</p>
+              <h2>Download FinTrack for your phone</h2>
+              <p>
+                Track wallets, bills, and remittances on the go. Sign up on the web,
+                then open the app and paste your license key under{" "}
+                <strong>Profile → Cloud</strong>.
+              </p>
+              <ul className="lp-checks dark">
+                <li>
+                  <IconCheck className="lp-check" /> Android APK ready to install
+                </li>
+                <li>
+                  <IconCheck className="lp-check" /> iOS when your store link is live
+                </li>
+                <li>
+                  <IconCheck className="lp-check" /> Same modules as the web dashboard
+                </li>
+              </ul>
+              <div className="lp-download-actions">
+                <a
+                  href={androidUrl}
+                  className="lp-store lp-store-android"
+                  download={androidUrl.endsWith(".apk") ? true : undefined}
+                >
+                  <IconAndroid size={28} />
+                  <span>
+                    <small>Get it on</small>
+                    <strong>Android</strong>
+                  </span>
+                </a>
+                {iosUrl ? (
+                  <a
+                    href={iosUrl}
+                    className="lp-store lp-store-ios"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <IconApple size={28} />
+                    <span>
+                      <small>Download on the</small>
+                      <strong>App Store</strong>
+                    </span>
+                  </a>
+                ) : (
+                  <span className="lp-store lp-store-ios is-soon" aria-disabled>
+                    <IconApple size={28} />
+                    <span>
+                      <small>iPhone &amp; iPad</small>
+                      <strong>Coming soon</strong>
+                    </span>
+                  </span>
+                )}
+              </div>
+              <p className="lp-download-note">
+                After install: open FinTrack → Profile → Cloud → paste the license
+                key from your trial or billing page.
+              </p>
+            </div>
+            <div className="lp-download-visual" aria-hidden>
+              <div className="lp-download-phone">
+                <Image
+                  src="/marketing/hero-devices.jpg"
+                  alt=""
+                  width={720}
+                  height={480}
+                  className="lp-download-img"
+                />
+              </div>
+            </div>
+          </Reveal>
         </section>
 
         <section id="pricing" className="lp-wrap lp-section">
@@ -560,6 +642,7 @@ export function LandingPage() {
             <BrandLogo />
           </span>
           <span>3-day trial · then AED 29 / month</span>
+          <a href="#download">Download the app</a>
           <Link href="/login">Admin</Link>
         </div>
       </footer>

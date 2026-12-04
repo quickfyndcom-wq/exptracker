@@ -70,6 +70,8 @@ model Organization {
   remittanceRecipients RemittanceRecipient[]
   remittances          Remittance[]
   recurringRules       RecurringPaymentRule[]
+  appNotifications     AppNotification[]
+  dueAlertLogs         DueAlertLog[]
 }
 
 model AppUser {
@@ -370,6 +372,11 @@ model Loan {
   walletId          String?
   wallet            Wallet?           @relation(fields: [walletId], references: [id], onDelete: SetNull)
   status            String            @default("active")
+  alertEmail        Boolean           @default(true)
+  alertApp          Boolean           @default(true)
+  alertUpcoming     Boolean           @default(true)
+  alertOverdue      Boolean           @default(true)
+  alertDaysBefore   Int               @default(3)
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
   installments      LoanInstallment[]
@@ -531,6 +538,13 @@ model RecurringPaymentRule {
   wallet         Wallet?                      @relation(fields: [walletId], references: [id], onDelete: SetNull)
   categoryId     String?
   isActive       Boolean                      @default(true)
+  /// Alert channels & windows for upcoming / overdue dues
+  alertEmail      Boolean                     @default(true)
+  alertApp        Boolean                     @default(true)
+  alertUpcoming   Boolean                     @default(true)
+  alertOverdue    Boolean                     @default(true)
+  /// Days before due date to fire the upcoming alert (0 = on due day)
+  alertDaysBefore Int                         @default(3)
   createdAt      DateTime                     @default(now())
   updatedAt      DateTime                     @updatedAt
   occurrences    RecurringPaymentOccurrence[]
@@ -552,4 +566,38 @@ model RecurringPaymentOccurrence {
 
   @@unique([ruleId, dueDate])
   @@index([ruleId, dueDate])
+  @@index([status, dueDate])
+}
+
+/// In-app alerts shown on web + polled by the mobile app
+model AppNotification {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind           String
+  title          String
+  body           String
+  href           String?
+  sourceType     String?
+  sourceId       String?
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, readAt])
+}
+
+/// Prevents duplicate upcoming/overdue emails & app alerts per day
+model DueAlertLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  channel        String
+  kind           String
+  sourceType     String
+  sourceId       String
+  alertKey       String       @unique
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
 }

@@ -64,6 +64,13 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Mobile installers (host via Play Store / CDN — too large for git)
+*.apk
+*.aab
+*.ipa
+saas/public/downloads/*.apk
+!saas/public/downloads/README.md
+
 # Widget Preview related
 .widget_preview/
 

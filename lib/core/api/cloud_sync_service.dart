@@ -2,18 +2,28 @@ import 'package:drift/drift.dart';
 
 import '../constants/enums.dart';
 import '../database/app_database.dart';
+import '../services/notification_service.dart';
 import '../utils/id_generator.dart';
 import 'fintrack_api_client.dart';
 
 /// Pulls cloud wallets/transactions into the local Drift database.
 class CloudSyncService {
-  CloudSyncService(this._db, this._api);
+  CloudSyncService(this._db, this._api, {NotificationService? notifications})
+      : _notifications = notifications ?? NotificationService();
 
   final AppDatabase _db;
   final FintrackApiClient _api;
+  final NotificationService _notifications;
 
-  Future<({int wallets, int transactions, int budgets, int savings, int income})>
-      pull() async {
+  Future<
+      ({
+        int wallets,
+        int transactions,
+        int budgets,
+        int savings,
+        int income,
+        int alerts,
+      })> pull() async {
     final remoteWallets = await _api.wallets();
     final remoteTx = await _api.transactions();
     final remoteBudgets = await _api.budgets();
@@ -204,12 +214,20 @@ class CloudSyncService {
       incomeCount++;
     }
 
+    var alertCount = 0;
+    try {
+      alertCount = await _notifications.syncDueAlertsFromCloud();
+    } catch (_) {
+      // Sync still succeeds if local notifications fail.
+    }
+
     return (
       wallets: walletCount,
       transactions: txCount,
       budgets: budgetCount,
       savings: savingsCount,
       income: incomeCount,
+      alerts: alertCount,
     );
   }
 
