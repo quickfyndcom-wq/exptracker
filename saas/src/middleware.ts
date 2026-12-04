@@ -1,9 +1,28 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-/** Allow Flutter / mobile clients to call APIs from other origins. */
+/**
+ * Exact-case privacy aliases (Vercel next.config redirects are case-insensitive
+ * and would loop /Privacy ↔ /privacy).
+ */
+const PRIVACY_ALIASES = new Set([
+  "/Privacy",
+  "/PRIVACY",
+  "/privacy-policy",
+  "/Privacy-Policy",
+  "/PRIVACY-POLICY",
+]);
+
 export function middleware(req: NextRequest) {
-  if (!req.nextUrl.pathname.startsWith("/api/")) {
+  const { pathname } = req.nextUrl;
+
+  if (PRIVACY_ALIASES.has(pathname)) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/privacy";
+    return NextResponse.redirect(url, 308);
+  }
+
+  if (!pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 
@@ -32,5 +51,12 @@ function corsHeaders(origin: string) {
 }
 
 export const config = {
-  matcher: "/api/:path*",
+  matcher: [
+    "/api/:path*",
+    "/Privacy",
+    "/PRIVACY",
+    "/privacy-policy",
+    "/Privacy-Policy",
+    "/PRIVACY-POLICY",
+  ],
 };
