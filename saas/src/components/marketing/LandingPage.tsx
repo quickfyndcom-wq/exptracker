@@ -689,6 +689,7 @@ export function LandingPage() {
           </span>
           <span>3-day trial · then AED 29 / month</span>
           <a href="#download">Download the app</a>
+          <Link href="/privacy">Privacy Policy</Link>
           <Link href="/login">Admin</Link>
         </div>
       </footer>

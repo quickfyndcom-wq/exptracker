@@ -2393,6 +2393,68 @@ h2,
   object-fit: cover;
 }
 
+.lp-nav-static {
+  display: flex;
+}
+
+.lp-legal {
+  padding-top: 48px;
+  padding-bottom: 64px;
+  max-width: 760px;
+}
+
+.lp-legal h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.lp-legal-meta {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.lp-legal > p,
+.lp-legal section p {
+  margin: 0 0 16px;
+  color: #334155;
+  line-height: 1.65;
+  font-size: 15px;
+}
+
+.lp-legal section {
+  margin: 28px 0 0;
+}
+
+.lp-legal h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.lp-legal ul {
+  margin: 0 0 16px;
+  padding-left: 1.2rem;
+  color: #334155;
+  line-height: 1.65;
+  font-size: 15px;
+}
+
+.lp-legal li {
+  margin-bottom: 8px;
+}
+
+.lp-legal-back {
+  margin-top: 36px !important;
+}
+
+.lp-legal-back a {
+  font-weight: 700;
+  color: #2563eb;
+}
+
 .lp-foot {
   border-top: 1px solid #e2e8f0;
   background: #fff;
@@ -2475,7 +2537,7 @@ h2,
     display: inline-flex;
   }
 
-  .lp-nav {
+  .lp-nav:not(.lp-nav-static) {
     display: none;
     position: absolute;
     top: calc(100% + 8px);
@@ -2494,6 +2556,19 @@ h2,
 
   .lp-nav.is-open {
     display: flex;
+  }
+
+  .lp-nav-static {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .lp-nav-static .lp-btn {
+    padding: 8px 12px;
+    font-size: 12px;
   }
 
   .lp-nav a {

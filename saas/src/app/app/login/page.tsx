@@ -124,7 +124,10 @@ function ClientLoginInner() {
           <Link href="/landing#trial" className="font-bold text-[var(--brand-deep)]">
             Start a trial
           </Link>
-          .
+          .{" "}
+          <Link href="/privacy" className="underline text-[var(--muted)]">
+            Privacy Policy
+          </Link>
         </p>
 
         <button
