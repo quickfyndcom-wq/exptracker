@@ -18,7 +18,7 @@ const createSchema = z.object({
   planId: z.string().optional(),
   notes: z.string().optional(),
   status: z.enum(["ACTIVE", "SUSPENDED", "TRIAL", "CANCELLED"]).default("TRIAL"),
-  trialDays: z.number().int().min(1).max(365).optional(),
+  trialDays: z.coerce.number().int().min(1).max(365).optional(),
   ownerName: z.string().min(2).max(80).optional(),
 });
 
@@ -47,7 +47,11 @@ export async function GET() {
     if (e instanceof Error && e.message === "UNAUTHORIZED") {
       return jsonError("Unauthorized", 401);
     }
-    return jsonError("Failed to list organizations", 500);
+    console.error("admin/organizations GET", e);
+    return jsonError(
+      e instanceof Error ? e.message : "Failed to list organizations",
+      500,
+    );
   }
 }
 
@@ -74,28 +78,29 @@ export async function POST(req: Request) {
     const passwordHash = await hashPassword(tempPassword);
     const licenseKey = makeLicenseKey();
 
-    const created = await prisma.$transaction(async (db) => {
-      const org = await db.organization.create({
-        data: {
-          name: body.name,
-          slug,
-          contactEmail: email,
-          contactPhone: body.contactPhone,
-          country: body.country,
-          status: body.status,
-          notes: body.notes,
-        },
-      });
+    // Avoid interactive $transaction — breaks on Supabase pgbouncer pooler.
+    const org = await prisma.organization.create({
+      data: {
+        name: body.name,
+        slug,
+        contactEmail: email,
+        contactPhone: body.contactPhone,
+        country: body.country,
+        status: body.status,
+        notes: body.notes,
+      },
+    });
 
-      await ensureDefaultCategories(db, org.id);
+    try {
+      await ensureDefaultCategories(prisma, org.id);
 
       if (body.planId) {
-        const plan = await db.plan.findUnique({ where: { id: body.planId } });
+        const plan = await prisma.plan.findUnique({ where: { id: body.planId } });
         if (plan) {
           const isTrial = body.status === "TRIAL" || plan.isTrial;
           const days =
             body.trialDays ?? (plan.trialDays > 0 ? plan.trialDays : 14);
-          await db.subscription.create({
+          await prisma.subscription.create({
             data: {
               organizationId: org.id,
               planId: plan.id,
@@ -110,7 +115,7 @@ export async function POST(req: Request) {
             },
           });
           if (isTrial && org.status !== "TRIAL") {
-            await db.organization.update({
+            await prisma.organization.update({
               where: { id: org.id },
               data: { status: "TRIAL" },
             });
@@ -118,7 +123,7 @@ export async function POST(req: Request) {
         }
       }
 
-      const user = await db.appUser.create({
+      const user = await prisma.appUser.create({
         data: {
           organizationId: org.id,
           email,
@@ -131,7 +136,7 @@ export async function POST(req: Request) {
         },
       });
 
-      const license = await db.license.create({
+      await prisma.license.create({
         data: {
           key: licenseKey,
           organizationId: org.id,
@@ -142,17 +147,13 @@ export async function POST(req: Request) {
             body.status === "TRIAL"
               ? new Date(
                   Date.now() +
-                    1000 *
-                      60 *
-                      60 *
-                      24 *
-                      (body.trialDays ?? 14),
+                    1000 * 60 * 60 * 24 * (body.trialDays ?? 14),
                 )
               : new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
         },
       });
 
-      await db.auditLog.create({
+      await prisma.auditLog.create({
         data: {
           actorEmail: session.email,
           action: "organization.create",
@@ -166,40 +167,53 @@ export async function POST(req: Request) {
         },
       });
 
-      return { org, user, license };
-    });
-
-    const emailResult = await sendUserInviteEmail({
-      to: email,
-      name: ownerName,
-      organizationName: created.org.name,
-      tempPassword,
-      role: "CLIENT_ADMIN",
-      licenseKey,
-    });
-
-    return jsonOk(
-      {
-        ...created.org,
-        owner: {
-          id: created.user.id,
-          email,
+      let inviteEmailed = false;
+      try {
+        const emailResult = await sendUserInviteEmail({
+          to: email,
           name: ownerName,
+          organizationName: org.name,
           tempPassword,
-          mustResetPassword: true,
+          role: "CLIENT_ADMIN",
+          licenseKey,
+        });
+        inviteEmailed = !("skipped" in emailResult && emailResult.skipped);
+      } catch (mailErr) {
+        console.error("invite email failed", mailErr);
+      }
+
+      return jsonOk(
+        {
+          ...org,
+          owner: {
+            id: user.id,
+            email,
+            name: ownerName,
+            tempPassword,
+            mustResetPassword: true,
+          },
+          licenseKey,
+          inviteEmailed,
+          loginUrl: "/app/login",
         },
-        licenseKey,
-        inviteEmailed: !("skipped" in emailResult && emailResult.skipped),
-        loginUrl: "/app/login",
-      },
-      { status: 201 },
-    );
+        { status: 201 },
+      );
+    } catch (inner) {
+      // Roll back org if user/license steps fail.
+      await prisma.organization
+        .delete({ where: { id: org.id } })
+        .catch(() => undefined);
+      throw inner;
+    }
   } catch (e) {
     if (e instanceof Error && e.message === "UNAUTHORIZED") {
       return jsonError("Unauthorized", 401);
     }
     if (e instanceof z.ZodError) return jsonError(zodMessage(e));
     console.error("admin/organizations POST", e);
-    return jsonError("Failed to create organization", 500);
+    return jsonError(
+      e instanceof Error ? e.message : "Failed to create organization",
+      500,
+    );
   }
 }
