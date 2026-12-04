@@ -54,7 +54,7 @@ export function razorpayCharge(plan: Plan, cycle: BillingCycle) {
 
   const force = process.env.RAZORPAY_CURRENCY?.trim().toUpperCase();
   const planCurrency = (plan.currency || "AED").toUpperCase();
-  let currency = force || planCurrency;
+  const currency = force || planCurrency;
   let chargeMajor = major;
 
   if (
