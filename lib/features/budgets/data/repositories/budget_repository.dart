@@ -63,8 +63,21 @@ class BudgetRepository {
     return id;
   }
 
+  /// Window for spend vs limit — monthly budgets always use the current month.
+  (DateTime start, DateTime end) periodWindow(Budget budget, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    if (budget.period == BudgetPeriod.monthly.name) {
+      return (
+        FinDateUtils.startOfMonth(n),
+        FinDateUtils.endOfMonth(n),
+      );
+    }
+    final end = budget.endDate ?? FinDateUtils.endOfMonth(n);
+    return (budget.startDate, end);
+  }
+
   Future<BudgetStatus> statusFor(Budget budget) async {
-    final end = budget.endDate ?? FinDateUtils.endOfMonth(DateTime.now());
+    final window = periodWindow(budget);
     final expenseTypes = {
       TransactionType.expense.name,
       TransactionType.creditCardPurchase.name,
@@ -79,8 +92,8 @@ class BudgetRepository {
         .where((t) => expenseTypes.contains(t.type))
         .where(
           (t) =>
-              !t.occurredAt.isBefore(budget.startDate) &&
-              !t.occurredAt.isAfter(end),
+              !t.occurredAt.isBefore(window.$1) &&
+              !t.occurredAt.isAfter(window.$2),
         )
         .where(
           (t) => budget.categoryId == null || t.categoryId == budget.categoryId,
@@ -98,6 +111,34 @@ class BudgetRepository {
       remainingMinor: remaining,
       utilization: util,
       crossedThresholds: crossed,
+    );
+  }
+
+  /// Overall monthly spending limit (no category) for the home dashboard.
+  Future<BudgetStatus?> overallMonthlyLimit(String currency) async {
+    final budgets = await (_db.select(_db.budgets)
+          ..where((t) => t.isActive.equals(true))
+          ..where((t) => t.currency.equals(currency))
+          ..where((t) => t.period.equals(BudgetPeriod.monthly.name))
+          ..where((t) => t.categoryId.isNull()))
+        .get();
+    if (budgets.isEmpty) return null;
+    // Prefer explicitly named monthly limit, else largest.
+    budgets.sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
+    final named = budgets.where((b) {
+      final n = b.name.toLowerCase();
+      return n.contains('month') || n.contains('limit') || n.contains('total');
+    });
+    return statusFor(named.isNotEmpty ? named.first : budgets.first);
+  }
+
+  Future<void> deleteBudget(String id) async {
+    final now = DateTime.now().toUtc();
+    await (_db.update(_db.budgets)..where((t) => t.id.equals(id))).write(
+      BudgetsCompanion(
+        isActive: const Value(false),
+        updatedAt: Value(now),
+      ),
     );
   }
 

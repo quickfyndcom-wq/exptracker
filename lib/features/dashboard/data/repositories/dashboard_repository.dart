@@ -71,6 +71,9 @@ class DashboardSnapshot {
     required this.todaySpend,
     required this.scheduledCount,
     required this.scheduledTotal,
+    this.monthlyLimitMinor,
+    this.monthlyLimitSpentMinor,
+    this.monthlyLimitRemainingMinor,
   });
 
   final String currency;
@@ -98,6 +101,19 @@ class DashboardSnapshot {
   final Money todaySpend;
   final int scheduledCount;
   final Money scheduledTotal;
+  /// Overall monthly spending limit (null = not set).
+  final int? monthlyLimitMinor;
+  final int? monthlyLimitSpentMinor;
+  final int? monthlyLimitRemainingMinor;
+
+  bool get hasMonthlyLimit =>
+      monthlyLimitMinor != null && monthlyLimitMinor! > 0;
+
+  double get monthlyLimitUtilization {
+    final lim = monthlyLimitMinor ?? 0;
+    if (lim <= 0) return 0;
+    return ((monthlyLimitSpentMinor ?? 0) / lim).clamp(0.0, 1.5);
+  }
 }
 
 class DashboardRepository {
@@ -227,6 +243,25 @@ class DashboardRepository {
     final rings = await _categoryRings(currency, start, end);
     final scheduled = await _scheduledSummary(currency);
 
+    // Overall monthly spending limit (Budgets with no category).
+    final monthBudgets =
+        await (_db.select(_db.budgets)
+              ..where((t) => t.isActive.equals(true))
+              ..where((t) => t.currency.equals(currency))
+              ..where((t) => t.period.equals(BudgetPeriod.monthly.name))
+              ..where((t) => t.categoryId.isNull()))
+            .get();
+    int? limitMinor;
+    int? limitSpent;
+    int? limitRemaining;
+    if (monthBudgets.isNotEmpty) {
+      monthBudgets.sort((a, b) => b.amountMinor.compareTo(a.amountMinor));
+      final pick = monthBudgets.first;
+      limitMinor = pick.amountMinor;
+      limitSpent = expenses;
+      limitRemaining = pick.amountMinor - expenses;
+    }
+
     final savings = income - expenses;
     final health = _healthScore(
       savingsRate: income == 0 ? 0 : savings / income,
@@ -267,6 +302,9 @@ class DashboardRepository {
       todaySpend: Money.fromMinor(todaySpendMinor, currency),
       scheduledCount: scheduled.$1,
       scheduledTotal: Money.fromMinor(scheduled.$2, currency),
+      monthlyLimitMinor: limitMinor,
+      monthlyLimitSpentMinor: limitSpent,
+      monthlyLimitRemainingMinor: limitRemaining,
     );
   }
 

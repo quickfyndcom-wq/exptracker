@@ -25001,6 +25001,2078 @@ class BalanceAdjustmentsCompanion extends UpdateCompanion<BalanceAdjustment> {
   }
 }
 
+class $ExpenseSplitsTable extends ExpenseSplits
+    with TableInfo<$ExpenseSplitsTable, ExpenseSplit> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExpenseSplitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalMinorMeta = const VerificationMeta(
+    'totalMinor',
+  );
+  @override
+  late final GeneratedColumn<int> totalMinor = GeneratedColumn<int>(
+    'total_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _splitModeMeta = const VerificationMeta(
+    'splitMode',
+  );
+  @override
+  late final GeneratedColumn<String> splitMode = GeneratedColumn<String>(
+    'split_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('equal'),
+  );
+  static const VerificationMeta _inviteCodeMeta = const VerificationMeta(
+    'inviteCode',
+  );
+  @override
+  late final GeneratedColumn<String> inviteCode = GeneratedColumn<String>(
+    'invite_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _cloudIdMeta = const VerificationMeta(
+    'cloudId',
+  );
+  @override
+  late final GeneratedColumn<String> cloudId = GeneratedColumn<String>(
+    'cloud_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('open'),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('Me'),
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> occurredAt = GeneratedColumn<DateTime>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archivedAtMeta = const VerificationMeta(
+    'archivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
+    'archived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    totalMinor,
+    currency,
+    splitMode,
+    inviteCode,
+    cloudId,
+    status,
+    notes,
+    createdByName,
+    occurredAt,
+    createdAt,
+    updatedAt,
+    archivedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'expense_splits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExpenseSplit> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('total_minor')) {
+      context.handle(
+        _totalMinorMeta,
+        totalMinor.isAcceptableOrUnknown(data['total_minor']!, _totalMinorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalMinorMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('split_mode')) {
+      context.handle(
+        _splitModeMeta,
+        splitMode.isAcceptableOrUnknown(data['split_mode']!, _splitModeMeta),
+      );
+    }
+    if (data.containsKey('invite_code')) {
+      context.handle(
+        _inviteCodeMeta,
+        inviteCode.isAcceptableOrUnknown(data['invite_code']!, _inviteCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inviteCodeMeta);
+    }
+    if (data.containsKey('cloud_id')) {
+      context.handle(
+        _cloudIdMeta,
+        cloudId.isAcceptableOrUnknown(data['cloud_id']!, _cloudIdMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('archived_at')) {
+      context.handle(
+        _archivedAtMeta,
+        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExpenseSplit map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExpenseSplit(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      totalMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_minor'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      splitMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}split_mode'],
+      )!,
+      inviteCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invite_code'],
+      )!,
+      cloudId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cloud_id'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}archived_at'],
+      ),
+    );
+  }
+
+  @override
+  $ExpenseSplitsTable createAlias(String alias) {
+    return $ExpenseSplitsTable(attachedDatabase, alias);
+  }
+}
+
+class ExpenseSplit extends DataClass implements Insertable<ExpenseSplit> {
+  final String id;
+  final String title;
+  final int totalMinor;
+  final String currency;
+  final String splitMode;
+  final String inviteCode;
+  final String? cloudId;
+  final String status;
+  final String? notes;
+  final String createdByName;
+  final DateTime occurredAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? archivedAt;
+  const ExpenseSplit({
+    required this.id,
+    required this.title,
+    required this.totalMinor,
+    required this.currency,
+    required this.splitMode,
+    required this.inviteCode,
+    this.cloudId,
+    required this.status,
+    this.notes,
+    required this.createdByName,
+    required this.occurredAt,
+    required this.createdAt,
+    required this.updatedAt,
+    this.archivedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['total_minor'] = Variable<int>(totalMinor);
+    map['currency'] = Variable<String>(currency);
+    map['split_mode'] = Variable<String>(splitMode);
+    map['invite_code'] = Variable<String>(inviteCode);
+    if (!nullToAbsent || cloudId != null) {
+      map['cloud_id'] = Variable<String>(cloudId);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_by_name'] = Variable<String>(createdByName);
+    map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    return map;
+  }
+
+  ExpenseSplitsCompanion toCompanion(bool nullToAbsent) {
+    return ExpenseSplitsCompanion(
+      id: Value(id),
+      title: Value(title),
+      totalMinor: Value(totalMinor),
+      currency: Value(currency),
+      splitMode: Value(splitMode),
+      inviteCode: Value(inviteCode),
+      cloudId: cloudId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cloudId),
+      status: Value(status),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdByName: Value(createdByName),
+      occurredAt: Value(occurredAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      archivedAt: archivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAt),
+    );
+  }
+
+  factory ExpenseSplit.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExpenseSplit(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      totalMinor: serializer.fromJson<int>(json['totalMinor']),
+      currency: serializer.fromJson<String>(json['currency']),
+      splitMode: serializer.fromJson<String>(json['splitMode']),
+      inviteCode: serializer.fromJson<String>(json['inviteCode']),
+      cloudId: serializer.fromJson<String?>(json['cloudId']),
+      status: serializer.fromJson<String>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdByName: serializer.fromJson<String>(json['createdByName']),
+      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'totalMinor': serializer.toJson<int>(totalMinor),
+      'currency': serializer.toJson<String>(currency),
+      'splitMode': serializer.toJson<String>(splitMode),
+      'inviteCode': serializer.toJson<String>(inviteCode),
+      'cloudId': serializer.toJson<String?>(cloudId),
+      'status': serializer.toJson<String>(status),
+      'notes': serializer.toJson<String?>(notes),
+      'createdByName': serializer.toJson<String>(createdByName),
+      'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+    };
+  }
+
+  ExpenseSplit copyWith({
+    String? id,
+    String? title,
+    int? totalMinor,
+    String? currency,
+    String? splitMode,
+    String? inviteCode,
+    Value<String?> cloudId = const Value.absent(),
+    String? status,
+    Value<String?> notes = const Value.absent(),
+    String? createdByName,
+    DateTime? occurredAt,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> archivedAt = const Value.absent(),
+  }) => ExpenseSplit(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    totalMinor: totalMinor ?? this.totalMinor,
+    currency: currency ?? this.currency,
+    splitMode: splitMode ?? this.splitMode,
+    inviteCode: inviteCode ?? this.inviteCode,
+    cloudId: cloudId.present ? cloudId.value : this.cloudId,
+    status: status ?? this.status,
+    notes: notes.present ? notes.value : this.notes,
+    createdByName: createdByName ?? this.createdByName,
+    occurredAt: occurredAt ?? this.occurredAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+  );
+  ExpenseSplit copyWithCompanion(ExpenseSplitsCompanion data) {
+    return ExpenseSplit(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      totalMinor: data.totalMinor.present
+          ? data.totalMinor.value
+          : this.totalMinor,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      splitMode: data.splitMode.present ? data.splitMode.value : this.splitMode,
+      inviteCode: data.inviteCode.present
+          ? data.inviteCode.value
+          : this.inviteCode,
+      cloudId: data.cloudId.present ? data.cloudId.value : this.cloudId,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      archivedAt: data.archivedAt.present
+          ? data.archivedAt.value
+          : this.archivedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseSplit(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('totalMinor: $totalMinor, ')
+          ..write('currency: $currency, ')
+          ..write('splitMode: $splitMode, ')
+          ..write('inviteCode: $inviteCode, ')
+          ..write('cloudId: $cloudId, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('archivedAt: $archivedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    totalMinor,
+    currency,
+    splitMode,
+    inviteCode,
+    cloudId,
+    status,
+    notes,
+    createdByName,
+    occurredAt,
+    createdAt,
+    updatedAt,
+    archivedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExpenseSplit &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.totalMinor == this.totalMinor &&
+          other.currency == this.currency &&
+          other.splitMode == this.splitMode &&
+          other.inviteCode == this.inviteCode &&
+          other.cloudId == this.cloudId &&
+          other.status == this.status &&
+          other.notes == this.notes &&
+          other.createdByName == this.createdByName &&
+          other.occurredAt == this.occurredAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.archivedAt == this.archivedAt);
+}
+
+class ExpenseSplitsCompanion extends UpdateCompanion<ExpenseSplit> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<int> totalMinor;
+  final Value<String> currency;
+  final Value<String> splitMode;
+  final Value<String> inviteCode;
+  final Value<String?> cloudId;
+  final Value<String> status;
+  final Value<String?> notes;
+  final Value<String> createdByName;
+  final Value<DateTime> occurredAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> archivedAt;
+  final Value<int> rowid;
+  const ExpenseSplitsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.totalMinor = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.splitMode = const Value.absent(),
+    this.inviteCode = const Value.absent(),
+    this.cloudId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExpenseSplitsCompanion.insert({
+    required String id,
+    required String title,
+    required int totalMinor,
+    required String currency,
+    this.splitMode = const Value.absent(),
+    required String inviteCode,
+    this.cloudId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdByName = const Value.absent(),
+    required DateTime occurredAt,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.archivedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       totalMinor = Value(totalMinor),
+       currency = Value(currency),
+       inviteCode = Value(inviteCode),
+       occurredAt = Value(occurredAt),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ExpenseSplit> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<int>? totalMinor,
+    Expression<String>? currency,
+    Expression<String>? splitMode,
+    Expression<String>? inviteCode,
+    Expression<String>? cloudId,
+    Expression<String>? status,
+    Expression<String>? notes,
+    Expression<String>? createdByName,
+    Expression<DateTime>? occurredAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? archivedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (totalMinor != null) 'total_minor': totalMinor,
+      if (currency != null) 'currency': currency,
+      if (splitMode != null) 'split_mode': splitMode,
+      if (inviteCode != null) 'invite_code': inviteCode,
+      if (cloudId != null) 'cloud_id': cloudId,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+      if (createdByName != null) 'created_by_name': createdByName,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (archivedAt != null) 'archived_at': archivedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExpenseSplitsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<int>? totalMinor,
+    Value<String>? currency,
+    Value<String>? splitMode,
+    Value<String>? inviteCode,
+    Value<String?>? cloudId,
+    Value<String>? status,
+    Value<String?>? notes,
+    Value<String>? createdByName,
+    Value<DateTime>? occurredAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? archivedAt,
+    Value<int>? rowid,
+  }) {
+    return ExpenseSplitsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      totalMinor: totalMinor ?? this.totalMinor,
+      currency: currency ?? this.currency,
+      splitMode: splitMode ?? this.splitMode,
+      inviteCode: inviteCode ?? this.inviteCode,
+      cloudId: cloudId ?? this.cloudId,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      createdByName: createdByName ?? this.createdByName,
+      occurredAt: occurredAt ?? this.occurredAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      archivedAt: archivedAt ?? this.archivedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (totalMinor.present) {
+      map['total_minor'] = Variable<int>(totalMinor.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (splitMode.present) {
+      map['split_mode'] = Variable<String>(splitMode.value);
+    }
+    if (inviteCode.present) {
+      map['invite_code'] = Variable<String>(inviteCode.value);
+    }
+    if (cloudId.present) {
+      map['cloud_id'] = Variable<String>(cloudId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<DateTime>(occurredAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExpenseSplitsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('totalMinor: $totalMinor, ')
+          ..write('currency: $currency, ')
+          ..write('splitMode: $splitMode, ')
+          ..write('inviteCode: $inviteCode, ')
+          ..write('cloudId: $cloudId, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdByName: $createdByName, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SplitMembersTable extends SplitMembers
+    with TableInfo<$SplitMembersTable, SplitMember> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SplitMembersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _splitIdMeta = const VerificationMeta(
+    'splitId',
+  );
+  @override
+  late final GeneratedColumn<String> splitId = GeneratedColumn<String>(
+    'split_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES expense_splits (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shareMinorMeta = const VerificationMeta(
+    'shareMinor',
+  );
+  @override
+  late final GeneratedColumn<int> shareMinor = GeneratedColumn<int>(
+    'share_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paidMinorMeta = const VerificationMeta(
+    'paidMinor',
+  );
+  @override
+  late final GeneratedColumn<int> paidMinor = GeneratedColumn<int>(
+    'paid_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('member'),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('owing'),
+  );
+  static const VerificationMeta _cloudIdMeta = const VerificationMeta(
+    'cloudId',
+  );
+  @override
+  late final GeneratedColumn<String> cloudId = GeneratedColumn<String>(
+    'cloud_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    splitId,
+    displayName,
+    email,
+    phone,
+    shareMinor,
+    paidMinor,
+    role,
+    status,
+    cloudId,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'split_members';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SplitMember> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('split_id')) {
+      context.handle(
+        _splitIdMeta,
+        splitId.isAcceptableOrUnknown(data['split_id']!, _splitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_splitIdMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('share_minor')) {
+      context.handle(
+        _shareMinorMeta,
+        shareMinor.isAcceptableOrUnknown(data['share_minor']!, _shareMinorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shareMinorMeta);
+    }
+    if (data.containsKey('paid_minor')) {
+      context.handle(
+        _paidMinorMeta,
+        paidMinor.isAcceptableOrUnknown(data['paid_minor']!, _paidMinorMeta),
+      );
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('cloud_id')) {
+      context.handle(
+        _cloudIdMeta,
+        cloudId.isAcceptableOrUnknown(data['cloud_id']!, _cloudIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SplitMember map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SplitMember(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      splitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}split_id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      shareMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}share_minor'],
+      )!,
+      paidMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paid_minor'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      cloudId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cloud_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SplitMembersTable createAlias(String alias) {
+    return $SplitMembersTable(attachedDatabase, alias);
+  }
+}
+
+class SplitMember extends DataClass implements Insertable<SplitMember> {
+  final String id;
+  final String splitId;
+  final String displayName;
+  final String? email;
+  final String? phone;
+  final int shareMinor;
+  final int paidMinor;
+  final String role;
+  final String status;
+  final String? cloudId;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const SplitMember({
+    required this.id,
+    required this.splitId,
+    required this.displayName,
+    this.email,
+    this.phone,
+    required this.shareMinor,
+    required this.paidMinor,
+    required this.role,
+    required this.status,
+    this.cloudId,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['split_id'] = Variable<String>(splitId);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    map['share_minor'] = Variable<int>(shareMinor);
+    map['paid_minor'] = Variable<int>(paidMinor);
+    map['role'] = Variable<String>(role);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || cloudId != null) {
+      map['cloud_id'] = Variable<String>(cloudId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SplitMembersCompanion toCompanion(bool nullToAbsent) {
+    return SplitMembersCompanion(
+      id: Value(id),
+      splitId: Value(splitId),
+      displayName: Value(displayName),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      shareMinor: Value(shareMinor),
+      paidMinor: Value(paidMinor),
+      role: Value(role),
+      status: Value(status),
+      cloudId: cloudId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cloudId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SplitMember.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SplitMember(
+      id: serializer.fromJson<String>(json['id']),
+      splitId: serializer.fromJson<String>(json['splitId']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      email: serializer.fromJson<String?>(json['email']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      shareMinor: serializer.fromJson<int>(json['shareMinor']),
+      paidMinor: serializer.fromJson<int>(json['paidMinor']),
+      role: serializer.fromJson<String>(json['role']),
+      status: serializer.fromJson<String>(json['status']),
+      cloudId: serializer.fromJson<String?>(json['cloudId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'splitId': serializer.toJson<String>(splitId),
+      'displayName': serializer.toJson<String>(displayName),
+      'email': serializer.toJson<String?>(email),
+      'phone': serializer.toJson<String?>(phone),
+      'shareMinor': serializer.toJson<int>(shareMinor),
+      'paidMinor': serializer.toJson<int>(paidMinor),
+      'role': serializer.toJson<String>(role),
+      'status': serializer.toJson<String>(status),
+      'cloudId': serializer.toJson<String?>(cloudId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SplitMember copyWith({
+    String? id,
+    String? splitId,
+    String? displayName,
+    Value<String?> email = const Value.absent(),
+    Value<String?> phone = const Value.absent(),
+    int? shareMinor,
+    int? paidMinor,
+    String? role,
+    String? status,
+    Value<String?> cloudId = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => SplitMember(
+    id: id ?? this.id,
+    splitId: splitId ?? this.splitId,
+    displayName: displayName ?? this.displayName,
+    email: email.present ? email.value : this.email,
+    phone: phone.present ? phone.value : this.phone,
+    shareMinor: shareMinor ?? this.shareMinor,
+    paidMinor: paidMinor ?? this.paidMinor,
+    role: role ?? this.role,
+    status: status ?? this.status,
+    cloudId: cloudId.present ? cloudId.value : this.cloudId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SplitMember copyWithCompanion(SplitMembersCompanion data) {
+    return SplitMember(
+      id: data.id.present ? data.id.value : this.id,
+      splitId: data.splitId.present ? data.splitId.value : this.splitId,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      email: data.email.present ? data.email.value : this.email,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      shareMinor: data.shareMinor.present
+          ? data.shareMinor.value
+          : this.shareMinor,
+      paidMinor: data.paidMinor.present ? data.paidMinor.value : this.paidMinor,
+      role: data.role.present ? data.role.value : this.role,
+      status: data.status.present ? data.status.value : this.status,
+      cloudId: data.cloudId.present ? data.cloudId.value : this.cloudId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SplitMember(')
+          ..write('id: $id, ')
+          ..write('splitId: $splitId, ')
+          ..write('displayName: $displayName, ')
+          ..write('email: $email, ')
+          ..write('phone: $phone, ')
+          ..write('shareMinor: $shareMinor, ')
+          ..write('paidMinor: $paidMinor, ')
+          ..write('role: $role, ')
+          ..write('status: $status, ')
+          ..write('cloudId: $cloudId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    splitId,
+    displayName,
+    email,
+    phone,
+    shareMinor,
+    paidMinor,
+    role,
+    status,
+    cloudId,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SplitMember &&
+          other.id == this.id &&
+          other.splitId == this.splitId &&
+          other.displayName == this.displayName &&
+          other.email == this.email &&
+          other.phone == this.phone &&
+          other.shareMinor == this.shareMinor &&
+          other.paidMinor == this.paidMinor &&
+          other.role == this.role &&
+          other.status == this.status &&
+          other.cloudId == this.cloudId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SplitMembersCompanion extends UpdateCompanion<SplitMember> {
+  final Value<String> id;
+  final Value<String> splitId;
+  final Value<String> displayName;
+  final Value<String?> email;
+  final Value<String?> phone;
+  final Value<int> shareMinor;
+  final Value<int> paidMinor;
+  final Value<String> role;
+  final Value<String> status;
+  final Value<String?> cloudId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const SplitMembersCompanion({
+    this.id = const Value.absent(),
+    this.splitId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.email = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.shareMinor = const Value.absent(),
+    this.paidMinor = const Value.absent(),
+    this.role = const Value.absent(),
+    this.status = const Value.absent(),
+    this.cloudId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SplitMembersCompanion.insert({
+    required String id,
+    required String splitId,
+    required String displayName,
+    this.email = const Value.absent(),
+    this.phone = const Value.absent(),
+    required int shareMinor,
+    this.paidMinor = const Value.absent(),
+    this.role = const Value.absent(),
+    this.status = const Value.absent(),
+    this.cloudId = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       splitId = Value(splitId),
+       displayName = Value(displayName),
+       shareMinor = Value(shareMinor),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<SplitMember> custom({
+    Expression<String>? id,
+    Expression<String>? splitId,
+    Expression<String>? displayName,
+    Expression<String>? email,
+    Expression<String>? phone,
+    Expression<int>? shareMinor,
+    Expression<int>? paidMinor,
+    Expression<String>? role,
+    Expression<String>? status,
+    Expression<String>? cloudId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (splitId != null) 'split_id': splitId,
+      if (displayName != null) 'display_name': displayName,
+      if (email != null) 'email': email,
+      if (phone != null) 'phone': phone,
+      if (shareMinor != null) 'share_minor': shareMinor,
+      if (paidMinor != null) 'paid_minor': paidMinor,
+      if (role != null) 'role': role,
+      if (status != null) 'status': status,
+      if (cloudId != null) 'cloud_id': cloudId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SplitMembersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? splitId,
+    Value<String>? displayName,
+    Value<String?>? email,
+    Value<String?>? phone,
+    Value<int>? shareMinor,
+    Value<int>? paidMinor,
+    Value<String>? role,
+    Value<String>? status,
+    Value<String?>? cloudId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SplitMembersCompanion(
+      id: id ?? this.id,
+      splitId: splitId ?? this.splitId,
+      displayName: displayName ?? this.displayName,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      shareMinor: shareMinor ?? this.shareMinor,
+      paidMinor: paidMinor ?? this.paidMinor,
+      role: role ?? this.role,
+      status: status ?? this.status,
+      cloudId: cloudId ?? this.cloudId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (splitId.present) {
+      map['split_id'] = Variable<String>(splitId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (shareMinor.present) {
+      map['share_minor'] = Variable<int>(shareMinor.value);
+    }
+    if (paidMinor.present) {
+      map['paid_minor'] = Variable<int>(paidMinor.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (cloudId.present) {
+      map['cloud_id'] = Variable<String>(cloudId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SplitMembersCompanion(')
+          ..write('id: $id, ')
+          ..write('splitId: $splitId, ')
+          ..write('displayName: $displayName, ')
+          ..write('email: $email, ')
+          ..write('phone: $phone, ')
+          ..write('shareMinor: $shareMinor, ')
+          ..write('paidMinor: $paidMinor, ')
+          ..write('role: $role, ')
+          ..write('status: $status, ')
+          ..write('cloudId: $cloudId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SplitSettlementsTable extends SplitSettlements
+    with TableInfo<$SplitSettlementsTable, SplitSettlement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SplitSettlementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _splitIdMeta = const VerificationMeta(
+    'splitId',
+  );
+  @override
+  late final GeneratedColumn<String> splitId = GeneratedColumn<String>(
+    'split_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES expense_splits (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _memberIdMeta = const VerificationMeta(
+    'memberId',
+  );
+  @override
+  late final GeneratedColumn<String> memberId = GeneratedColumn<String>(
+    'member_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES split_members (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('mark'),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paidAtMeta = const VerificationMeta('paidAt');
+  @override
+  late final GeneratedColumn<DateTime> paidAt = GeneratedColumn<DateTime>(
+    'paid_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    splitId,
+    memberId,
+    amountMinor,
+    currency,
+    method,
+    notes,
+    paidAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'split_settlements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SplitSettlement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('split_id')) {
+      context.handle(
+        _splitIdMeta,
+        splitId.isAcceptableOrUnknown(data['split_id']!, _splitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_splitIdMeta);
+    }
+    if (data.containsKey('member_id')) {
+      context.handle(
+        _memberIdMeta,
+        memberId.isAcceptableOrUnknown(data['member_id']!, _memberIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_memberIdMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('paid_at')) {
+      context.handle(
+        _paidAtMeta,
+        paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paidAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SplitSettlement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SplitSettlement(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      splitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}split_id'],
+      )!,
+      memberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}member_id'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      paidAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paid_at'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SplitSettlementsTable createAlias(String alias) {
+    return $SplitSettlementsTable(attachedDatabase, alias);
+  }
+}
+
+class SplitSettlement extends DataClass implements Insertable<SplitSettlement> {
+  final String id;
+  final String splitId;
+  final String memberId;
+  final int amountMinor;
+  final String currency;
+  final String method;
+  final String? notes;
+  final DateTime paidAt;
+  final DateTime createdAt;
+  const SplitSettlement({
+    required this.id,
+    required this.splitId,
+    required this.memberId,
+    required this.amountMinor,
+    required this.currency,
+    required this.method,
+    this.notes,
+    required this.paidAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['split_id'] = Variable<String>(splitId);
+    map['member_id'] = Variable<String>(memberId);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency'] = Variable<String>(currency);
+    map['method'] = Variable<String>(method);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['paid_at'] = Variable<DateTime>(paidAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SplitSettlementsCompanion toCompanion(bool nullToAbsent) {
+    return SplitSettlementsCompanion(
+      id: Value(id),
+      splitId: Value(splitId),
+      memberId: Value(memberId),
+      amountMinor: Value(amountMinor),
+      currency: Value(currency),
+      method: Value(method),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      paidAt: Value(paidAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SplitSettlement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SplitSettlement(
+      id: serializer.fromJson<String>(json['id']),
+      splitId: serializer.fromJson<String>(json['splitId']),
+      memberId: serializer.fromJson<String>(json['memberId']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currency: serializer.fromJson<String>(json['currency']),
+      method: serializer.fromJson<String>(json['method']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      paidAt: serializer.fromJson<DateTime>(json['paidAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'splitId': serializer.toJson<String>(splitId),
+      'memberId': serializer.toJson<String>(memberId),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'currency': serializer.toJson<String>(currency),
+      'method': serializer.toJson<String>(method),
+      'notes': serializer.toJson<String?>(notes),
+      'paidAt': serializer.toJson<DateTime>(paidAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SplitSettlement copyWith({
+    String? id,
+    String? splitId,
+    String? memberId,
+    int? amountMinor,
+    String? currency,
+    String? method,
+    Value<String?> notes = const Value.absent(),
+    DateTime? paidAt,
+    DateTime? createdAt,
+  }) => SplitSettlement(
+    id: id ?? this.id,
+    splitId: splitId ?? this.splitId,
+    memberId: memberId ?? this.memberId,
+    amountMinor: amountMinor ?? this.amountMinor,
+    currency: currency ?? this.currency,
+    method: method ?? this.method,
+    notes: notes.present ? notes.value : this.notes,
+    paidAt: paidAt ?? this.paidAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SplitSettlement copyWithCompanion(SplitSettlementsCompanion data) {
+    return SplitSettlement(
+      id: data.id.present ? data.id.value : this.id,
+      splitId: data.splitId.present ? data.splitId.value : this.splitId,
+      memberId: data.memberId.present ? data.memberId.value : this.memberId,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      method: data.method.present ? data.method.value : this.method,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SplitSettlement(')
+          ..write('id: $id, ')
+          ..write('splitId: $splitId, ')
+          ..write('memberId: $memberId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('method: $method, ')
+          ..write('notes: $notes, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    splitId,
+    memberId,
+    amountMinor,
+    currency,
+    method,
+    notes,
+    paidAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SplitSettlement &&
+          other.id == this.id &&
+          other.splitId == this.splitId &&
+          other.memberId == this.memberId &&
+          other.amountMinor == this.amountMinor &&
+          other.currency == this.currency &&
+          other.method == this.method &&
+          other.notes == this.notes &&
+          other.paidAt == this.paidAt &&
+          other.createdAt == this.createdAt);
+}
+
+class SplitSettlementsCompanion extends UpdateCompanion<SplitSettlement> {
+  final Value<String> id;
+  final Value<String> splitId;
+  final Value<String> memberId;
+  final Value<int> amountMinor;
+  final Value<String> currency;
+  final Value<String> method;
+  final Value<String?> notes;
+  final Value<DateTime> paidAt;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const SplitSettlementsCompanion({
+    this.id = const Value.absent(),
+    this.splitId = const Value.absent(),
+    this.memberId = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.method = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.paidAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SplitSettlementsCompanion.insert({
+    required String id,
+    required String splitId,
+    required String memberId,
+    required int amountMinor,
+    required String currency,
+    this.method = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime paidAt,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       splitId = Value(splitId),
+       memberId = Value(memberId),
+       amountMinor = Value(amountMinor),
+       currency = Value(currency),
+       paidAt = Value(paidAt),
+       createdAt = Value(createdAt);
+  static Insertable<SplitSettlement> custom({
+    Expression<String>? id,
+    Expression<String>? splitId,
+    Expression<String>? memberId,
+    Expression<int>? amountMinor,
+    Expression<String>? currency,
+    Expression<String>? method,
+    Expression<String>? notes,
+    Expression<DateTime>? paidAt,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (splitId != null) 'split_id': splitId,
+      if (memberId != null) 'member_id': memberId,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currency != null) 'currency': currency,
+      if (method != null) 'method': method,
+      if (notes != null) 'notes': notes,
+      if (paidAt != null) 'paid_at': paidAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SplitSettlementsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? splitId,
+    Value<String>? memberId,
+    Value<int>? amountMinor,
+    Value<String>? currency,
+    Value<String>? method,
+    Value<String?>? notes,
+    Value<DateTime>? paidAt,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SplitSettlementsCompanion(
+      id: id ?? this.id,
+      splitId: splitId ?? this.splitId,
+      memberId: memberId ?? this.memberId,
+      amountMinor: amountMinor ?? this.amountMinor,
+      currency: currency ?? this.currency,
+      method: method ?? this.method,
+      notes: notes ?? this.notes,
+      paidAt: paidAt ?? this.paidAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (splitId.present) {
+      map['split_id'] = Variable<String>(splitId.value);
+    }
+    if (memberId.present) {
+      map['member_id'] = Variable<String>(memberId.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (paidAt.present) {
+      map['paid_at'] = Variable<DateTime>(paidAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SplitSettlementsCompanion(')
+          ..write('id: $id, ')
+          ..write('splitId: $splitId, ')
+          ..write('memberId: $memberId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('method: $method, ')
+          ..write('notes: $notes, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -25052,6 +27124,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BackupMetadataTable backupMetadata = $BackupMetadataTable(this);
   late final $BalanceAdjustmentsTable balanceAdjustments =
       $BalanceAdjustmentsTable(this);
+  late final $ExpenseSplitsTable expenseSplits = $ExpenseSplitsTable(this);
+  late final $SplitMembersTable splitMembers = $SplitMembersTable(this);
+  late final $SplitSettlementsTable splitSettlements = $SplitSettlementsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -25089,6 +27166,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     auditLogs,
     backupMetadata,
     balanceAdjustments,
+    expenseSplits,
+    splitMembers,
+    splitSettlements,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -25142,6 +27222,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('savings_contributions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'expense_splits',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('split_members', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'expense_splits',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('split_settlements', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'split_members',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('split_settlements', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -42997,6 +45098,1620 @@ typedef $$BalanceAdjustmentsTableProcessedTableManager =
       BalanceAdjustment,
       PrefetchHooks Function({bool accountId})
     >;
+typedef $$ExpenseSplitsTableCreateCompanionBuilder =
+    ExpenseSplitsCompanion Function({
+      required String id,
+      required String title,
+      required int totalMinor,
+      required String currency,
+      Value<String> splitMode,
+      required String inviteCode,
+      Value<String?> cloudId,
+      Value<String> status,
+      Value<String?> notes,
+      Value<String> createdByName,
+      required DateTime occurredAt,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> archivedAt,
+      Value<int> rowid,
+    });
+typedef $$ExpenseSplitsTableUpdateCompanionBuilder =
+    ExpenseSplitsCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<int> totalMinor,
+      Value<String> currency,
+      Value<String> splitMode,
+      Value<String> inviteCode,
+      Value<String?> cloudId,
+      Value<String> status,
+      Value<String?> notes,
+      Value<String> createdByName,
+      Value<DateTime> occurredAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> archivedAt,
+      Value<int> rowid,
+    });
+
+final class $$ExpenseSplitsTableReferences
+    extends BaseReferences<_$AppDatabase, $ExpenseSplitsTable, ExpenseSplit> {
+  $$ExpenseSplitsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$SplitMembersTable, List<SplitMember>>
+  _splitMembersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.splitMembers,
+    aliasName: 'expense_splits__id__split_members__split_id',
+  );
+
+  $$SplitMembersTableProcessedTableManager get splitMembersRefs {
+    final manager = $$SplitMembersTableTableManager(
+      $_db,
+      $_db.splitMembers,
+    ).filter((f) => f.splitId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_splitMembersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SplitSettlementsTable, List<SplitSettlement>>
+  _splitSettlementsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.splitSettlements,
+    aliasName: 'expense_splits__id__split_settlements__split_id',
+  );
+
+  $$SplitSettlementsTableProcessedTableManager get splitSettlementsRefs {
+    final manager = $$SplitSettlementsTableTableManager(
+      $_db,
+      $_db.splitSettlements,
+    ).filter((f) => f.splitId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _splitSettlementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ExpenseSplitsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExpenseSplitsTable> {
+  $$ExpenseSplitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalMinor => $composableBuilder(
+    column: $table.totalMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get splitMode => $composableBuilder(
+    column: $table.splitMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inviteCode => $composableBuilder(
+    column: $table.inviteCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cloudId => $composableBuilder(
+    column: $table.cloudId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> splitMembersRefs(
+    Expression<bool> Function($$SplitMembersTableFilterComposer f) f,
+  ) {
+    final $$SplitMembersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitMembers,
+      getReferencedColumn: (t) => t.splitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitMembersTableFilterComposer(
+            $db: $db,
+            $table: $db.splitMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> splitSettlementsRefs(
+    Expression<bool> Function($$SplitSettlementsTableFilterComposer f) f,
+  ) {
+    final $$SplitSettlementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitSettlements,
+      getReferencedColumn: (t) => t.splitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitSettlementsTableFilterComposer(
+            $db: $db,
+            $table: $db.splitSettlements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ExpenseSplitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExpenseSplitsTable> {
+  $$ExpenseSplitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalMinor => $composableBuilder(
+    column: $table.totalMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get splitMode => $composableBuilder(
+    column: $table.splitMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inviteCode => $composableBuilder(
+    column: $table.inviteCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cloudId => $composableBuilder(
+    column: $table.cloudId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExpenseSplitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExpenseSplitsTable> {
+  $$ExpenseSplitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get totalMinor => $composableBuilder(
+    column: $table.totalMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get splitMode =>
+      $composableBuilder(column: $table.splitMode, builder: (column) => column);
+
+  GeneratedColumn<String> get inviteCode => $composableBuilder(
+    column: $table.inviteCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cloudId =>
+      $composableBuilder(column: $table.cloudId, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => column,
+  );
+
+  Expression<T> splitMembersRefs<T extends Object>(
+    Expression<T> Function($$SplitMembersTableAnnotationComposer a) f,
+  ) {
+    final $$SplitMembersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitMembers,
+      getReferencedColumn: (t) => t.splitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitMembersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.splitMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> splitSettlementsRefs<T extends Object>(
+    Expression<T> Function($$SplitSettlementsTableAnnotationComposer a) f,
+  ) {
+    final $$SplitSettlementsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitSettlements,
+      getReferencedColumn: (t) => t.splitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitSettlementsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.splitSettlements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ExpenseSplitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExpenseSplitsTable,
+          ExpenseSplit,
+          $$ExpenseSplitsTableFilterComposer,
+          $$ExpenseSplitsTableOrderingComposer,
+          $$ExpenseSplitsTableAnnotationComposer,
+          $$ExpenseSplitsTableCreateCompanionBuilder,
+          $$ExpenseSplitsTableUpdateCompanionBuilder,
+          (ExpenseSplit, $$ExpenseSplitsTableReferences),
+          ExpenseSplit,
+          PrefetchHooks Function({
+            bool splitMembersRefs,
+            bool splitSettlementsRefs,
+          })
+        > {
+  $$ExpenseSplitsTableTableManager(_$AppDatabase db, $ExpenseSplitsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExpenseSplitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExpenseSplitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExpenseSplitsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<int> totalMinor = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String> splitMode = const Value.absent(),
+                Value<String> inviteCode = const Value.absent(),
+                Value<String?> cloudId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> createdByName = const Value.absent(),
+                Value<DateTime> occurredAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExpenseSplitsCompanion(
+                id: id,
+                title: title,
+                totalMinor: totalMinor,
+                currency: currency,
+                splitMode: splitMode,
+                inviteCode: inviteCode,
+                cloudId: cloudId,
+                status: status,
+                notes: notes,
+                createdByName: createdByName,
+                occurredAt: occurredAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                archivedAt: archivedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                required int totalMinor,
+                required String currency,
+                Value<String> splitMode = const Value.absent(),
+                required String inviteCode,
+                Value<String?> cloudId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> createdByName = const Value.absent(),
+                required DateTime occurredAt,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExpenseSplitsCompanion.insert(
+                id: id,
+                title: title,
+                totalMinor: totalMinor,
+                currency: currency,
+                splitMode: splitMode,
+                inviteCode: inviteCode,
+                cloudId: cloudId,
+                status: status,
+                notes: notes,
+                createdByName: createdByName,
+                occurredAt: occurredAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                archivedAt: archivedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExpenseSplitsTable, ExpenseSplit>(table),
+                  $$ExpenseSplitsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({splitMembersRefs = false, splitSettlementsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (splitMembersRefs) db.splitMembers,
+                    if (splitSettlementsRefs) db.splitSettlements,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (splitMembersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExpenseSplit,
+                          $ExpenseSplitsTable,
+                          SplitMember,
+                          $SplitMembersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExpenseSplitsTableReferences
+                              ._splitMembersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExpenseSplitsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).splitMembersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'split_id',
+                          typedResults: items,
+                        ),
+                      if (splitSettlementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExpenseSplit,
+                          $ExpenseSplitsTable,
+                          SplitSettlement,
+                          $SplitSettlementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExpenseSplitsTableReferences
+                              ._splitSettlementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExpenseSplitsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).splitSettlementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'split_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ExpenseSplitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExpenseSplitsTable,
+      ExpenseSplit,
+      $$ExpenseSplitsTableFilterComposer,
+      $$ExpenseSplitsTableOrderingComposer,
+      $$ExpenseSplitsTableAnnotationComposer,
+      $$ExpenseSplitsTableCreateCompanionBuilder,
+      $$ExpenseSplitsTableUpdateCompanionBuilder,
+      (ExpenseSplit, $$ExpenseSplitsTableReferences),
+      ExpenseSplit,
+      PrefetchHooks Function({bool splitMembersRefs, bool splitSettlementsRefs})
+    >;
+typedef $$SplitMembersTableCreateCompanionBuilder =
+    SplitMembersCompanion Function({
+      required String id,
+      required String splitId,
+      required String displayName,
+      Value<String?> email,
+      Value<String?> phone,
+      required int shareMinor,
+      Value<int> paidMinor,
+      Value<String> role,
+      Value<String> status,
+      Value<String?> cloudId,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SplitMembersTableUpdateCompanionBuilder =
+    SplitMembersCompanion Function({
+      Value<String> id,
+      Value<String> splitId,
+      Value<String> displayName,
+      Value<String?> email,
+      Value<String?> phone,
+      Value<int> shareMinor,
+      Value<int> paidMinor,
+      Value<String> role,
+      Value<String> status,
+      Value<String?> cloudId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$SplitMembersTableReferences
+    extends BaseReferences<_$AppDatabase, $SplitMembersTable, SplitMember> {
+  $$SplitMembersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ExpenseSplitsTable _splitIdTable(_$AppDatabase db) => db.expenseSplits
+      .createAlias('split_members__split_id__expense_splits__id');
+
+  $$ExpenseSplitsTableProcessedTableManager get splitId {
+    final $_column = $_itemColumn<String>('split_id')!;
+
+    final manager = $$ExpenseSplitsTableTableManager(
+      $_db,
+      $_db.expenseSplits,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_splitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$SplitSettlementsTable, List<SplitSettlement>>
+  _splitSettlementsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.splitSettlements,
+    aliasName: 'split_members__id__split_settlements__member_id',
+  );
+
+  $$SplitSettlementsTableProcessedTableManager get splitSettlementsRefs {
+    final manager = $$SplitSettlementsTableTableManager(
+      $_db,
+      $_db.splitSettlements,
+    ).filter((f) => f.memberId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _splitSettlementsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SplitMembersTableFilterComposer
+    extends Composer<_$AppDatabase, $SplitMembersTable> {
+  $$SplitMembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get shareMinor => $composableBuilder(
+    column: $table.shareMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get paidMinor => $composableBuilder(
+    column: $table.paidMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cloudId => $composableBuilder(
+    column: $table.cloudId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ExpenseSplitsTableFilterComposer get splitId {
+    final $$ExpenseSplitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitId,
+      referencedTable: $db.expenseSplits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseSplitsTableFilterComposer(
+            $db: $db,
+            $table: $db.expenseSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> splitSettlementsRefs(
+    Expression<bool> Function($$SplitSettlementsTableFilterComposer f) f,
+  ) {
+    final $$SplitSettlementsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitSettlements,
+      getReferencedColumn: (t) => t.memberId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitSettlementsTableFilterComposer(
+            $db: $db,
+            $table: $db.splitSettlements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SplitMembersTableOrderingComposer
+    extends Composer<_$AppDatabase, $SplitMembersTable> {
+  $$SplitMembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get shareMinor => $composableBuilder(
+    column: $table.shareMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get paidMinor => $composableBuilder(
+    column: $table.paidMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cloudId => $composableBuilder(
+    column: $table.cloudId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ExpenseSplitsTableOrderingComposer get splitId {
+    final $$ExpenseSplitsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitId,
+      referencedTable: $db.expenseSplits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseSplitsTableOrderingComposer(
+            $db: $db,
+            $table: $db.expenseSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SplitMembersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SplitMembersTable> {
+  $$SplitMembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<int> get shareMinor => $composableBuilder(
+    column: $table.shareMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get paidMinor =>
+      $composableBuilder(column: $table.paidMinor, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get cloudId =>
+      $composableBuilder(column: $table.cloudId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$ExpenseSplitsTableAnnotationComposer get splitId {
+    final $$ExpenseSplitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitId,
+      referencedTable: $db.expenseSplits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseSplitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expenseSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> splitSettlementsRefs<T extends Object>(
+    Expression<T> Function($$SplitSettlementsTableAnnotationComposer a) f,
+  ) {
+    final $$SplitSettlementsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.splitSettlements,
+      getReferencedColumn: (t) => t.memberId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitSettlementsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.splitSettlements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SplitMembersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SplitMembersTable,
+          SplitMember,
+          $$SplitMembersTableFilterComposer,
+          $$SplitMembersTableOrderingComposer,
+          $$SplitMembersTableAnnotationComposer,
+          $$SplitMembersTableCreateCompanionBuilder,
+          $$SplitMembersTableUpdateCompanionBuilder,
+          (SplitMember, $$SplitMembersTableReferences),
+          SplitMember,
+          PrefetchHooks Function({bool splitId, bool splitSettlementsRefs})
+        > {
+  $$SplitMembersTableTableManager(_$AppDatabase db, $SplitMembersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SplitMembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SplitMembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SplitMembersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> splitId = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<int> shareMinor = const Value.absent(),
+                Value<int> paidMinor = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> cloudId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SplitMembersCompanion(
+                id: id,
+                splitId: splitId,
+                displayName: displayName,
+                email: email,
+                phone: phone,
+                shareMinor: shareMinor,
+                paidMinor: paidMinor,
+                role: role,
+                status: status,
+                cloudId: cloudId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String splitId,
+                required String displayName,
+                Value<String?> email = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                required int shareMinor,
+                Value<int> paidMinor = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> cloudId = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SplitMembersCompanion.insert(
+                id: id,
+                splitId: splitId,
+                displayName: displayName,
+                email: email,
+                phone: phone,
+                shareMinor: shareMinor,
+                paidMinor: paidMinor,
+                role: role,
+                status: status,
+                cloudId: cloudId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SplitMembersTable, SplitMember>(table),
+                  $$SplitMembersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({splitId = false, splitSettlementsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (splitSettlementsRefs) db.splitSettlements,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (splitId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.splitId,
+                            referencedTable: $$SplitMembersTableReferences
+                                ._splitIdTable(db),
+                            referencedColumn: $$SplitMembersTableReferences
+                                ._splitIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (splitSettlementsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SplitMember,
+                          $SplitMembersTable,
+                          SplitSettlement,
+                          $SplitSettlementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SplitMembersTableReferences
+                              ._splitSettlementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SplitMembersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).splitSettlementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'member_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SplitMembersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SplitMembersTable,
+      SplitMember,
+      $$SplitMembersTableFilterComposer,
+      $$SplitMembersTableOrderingComposer,
+      $$SplitMembersTableAnnotationComposer,
+      $$SplitMembersTableCreateCompanionBuilder,
+      $$SplitMembersTableUpdateCompanionBuilder,
+      (SplitMember, $$SplitMembersTableReferences),
+      SplitMember,
+      PrefetchHooks Function({bool splitId, bool splitSettlementsRefs})
+    >;
+typedef $$SplitSettlementsTableCreateCompanionBuilder =
+    SplitSettlementsCompanion Function({
+      required String id,
+      required String splitId,
+      required String memberId,
+      required int amountMinor,
+      required String currency,
+      Value<String> method,
+      Value<String?> notes,
+      required DateTime paidAt,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$SplitSettlementsTableUpdateCompanionBuilder =
+    SplitSettlementsCompanion Function({
+      Value<String> id,
+      Value<String> splitId,
+      Value<String> memberId,
+      Value<int> amountMinor,
+      Value<String> currency,
+      Value<String> method,
+      Value<String?> notes,
+      Value<DateTime> paidAt,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$SplitSettlementsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $SplitSettlementsTable, SplitSettlement> {
+  $$SplitSettlementsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ExpenseSplitsTable _splitIdTable(_$AppDatabase db) => db.expenseSplits
+      .createAlias('split_settlements__split_id__expense_splits__id');
+
+  $$ExpenseSplitsTableProcessedTableManager get splitId {
+    final $_column = $_itemColumn<String>('split_id')!;
+
+    final manager = $$ExpenseSplitsTableTableManager(
+      $_db,
+      $_db.expenseSplits,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_splitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SplitMembersTable _memberIdTable(_$AppDatabase db) => db.splitMembers
+      .createAlias('split_settlements__member_id__split_members__id');
+
+  $$SplitMembersTableProcessedTableManager get memberId {
+    final $_column = $_itemColumn<String>('member_id')!;
+
+    final manager = $$SplitMembersTableTableManager(
+      $_db,
+      $_db.splitMembers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_memberIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SplitSettlementsTableFilterComposer
+    extends Composer<_$AppDatabase, $SplitSettlementsTable> {
+  $$SplitSettlementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ExpenseSplitsTableFilterComposer get splitId {
+    final $$ExpenseSplitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitId,
+      referencedTable: $db.expenseSplits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseSplitsTableFilterComposer(
+            $db: $db,
+            $table: $db.expenseSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SplitMembersTableFilterComposer get memberId {
+    final $$SplitMembersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.splitMembers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitMembersTableFilterComposer(
+            $db: $db,
+            $table: $db.splitMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SplitSettlementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SplitSettlementsTable> {
+  $$SplitSettlementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ExpenseSplitsTableOrderingComposer get splitId {
+    final $$ExpenseSplitsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitId,
+      referencedTable: $db.expenseSplits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseSplitsTableOrderingComposer(
+            $db: $db,
+            $table: $db.expenseSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SplitMembersTableOrderingComposer get memberId {
+    final $$SplitMembersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.splitMembers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitMembersTableOrderingComposer(
+            $db: $db,
+            $table: $db.splitMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SplitSettlementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SplitSettlementsTable> {
+  $$SplitSettlementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ExpenseSplitsTableAnnotationComposer get splitId {
+    final $$ExpenseSplitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.splitId,
+      referencedTable: $db.expenseSplits,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExpenseSplitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.expenseSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SplitMembersTableAnnotationComposer get memberId {
+    final $$SplitMembersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.memberId,
+      referencedTable: $db.splitMembers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SplitMembersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.splitMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SplitSettlementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SplitSettlementsTable,
+          SplitSettlement,
+          $$SplitSettlementsTableFilterComposer,
+          $$SplitSettlementsTableOrderingComposer,
+          $$SplitSettlementsTableAnnotationComposer,
+          $$SplitSettlementsTableCreateCompanionBuilder,
+          $$SplitSettlementsTableUpdateCompanionBuilder,
+          (SplitSettlement, $$SplitSettlementsTableReferences),
+          SplitSettlement,
+          PrefetchHooks Function({bool splitId, bool memberId})
+        > {
+  $$SplitSettlementsTableTableManager(
+    _$AppDatabase db,
+    $SplitSettlementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SplitSettlementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SplitSettlementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SplitSettlementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> splitId = const Value.absent(),
+                Value<String> memberId = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> paidAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SplitSettlementsCompanion(
+                id: id,
+                splitId: splitId,
+                memberId: memberId,
+                amountMinor: amountMinor,
+                currency: currency,
+                method: method,
+                notes: notes,
+                paidAt: paidAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String splitId,
+                required String memberId,
+                required int amountMinor,
+                required String currency,
+                Value<String> method = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime paidAt,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SplitSettlementsCompanion.insert(
+                id: id,
+                splitId: splitId,
+                memberId: memberId,
+                amountMinor: amountMinor,
+                currency: currency,
+                method: method,
+                notes: notes,
+                paidAt: paidAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SplitSettlementsTable, SplitSettlement>(table),
+                  $$SplitSettlementsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({splitId = false, memberId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (splitId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.splitId,
+                        referencedTable: $$SplitSettlementsTableReferences
+                            ._splitIdTable(db),
+                        referencedColumn: $$SplitSettlementsTableReferences
+                            ._splitIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (memberId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.memberId,
+                        referencedTable: $$SplitSettlementsTableReferences
+                            ._memberIdTable(db),
+                        referencedColumn: $$SplitSettlementsTableReferences
+                            ._memberIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SplitSettlementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SplitSettlementsTable,
+      SplitSettlement,
+      $$SplitSettlementsTableFilterComposer,
+      $$SplitSettlementsTableOrderingComposer,
+      $$SplitSettlementsTableAnnotationComposer,
+      $$SplitSettlementsTableCreateCompanionBuilder,
+      $$SplitSettlementsTableUpdateCompanionBuilder,
+      (SplitSettlement, $$SplitSettlementsTableReferences),
+      SplitSettlement,
+      PrefetchHooks Function({bool splitId, bool memberId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -43072,4 +46787,10 @@ class $AppDatabaseManager {
       $$BackupMetadataTableTableManager(_db, _db.backupMetadata);
   $$BalanceAdjustmentsTableTableManager get balanceAdjustments =>
       $$BalanceAdjustmentsTableTableManager(_db, _db.balanceAdjustments);
+  $$ExpenseSplitsTableTableManager get expenseSplits =>
+      $$ExpenseSplitsTableTableManager(_db, _db.expenseSplits);
+  $$SplitMembersTableTableManager get splitMembers =>
+      $$SplitMembersTableTableManager(_db, _db.splitMembers);
+  $$SplitSettlementsTableTableManager get splitSettlements =>
+      $$SplitSettlementsTableTableManager(_db, _db.splitSettlements);
 }

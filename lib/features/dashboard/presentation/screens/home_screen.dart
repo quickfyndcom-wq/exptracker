@@ -112,6 +112,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: 12),
                     _MetricStrip(snapshot: s, hide: hide),
                     const SizedBox(height: 14),
+                    _MonthlyLimitCard(snapshot: s, hide: hide),
+                    const SizedBox(height: 14),
                     _WalletBanners(
                       wallets: wallets,
                       hide: hide,
@@ -248,6 +250,164 @@ class _MetricStrip extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _MonthlyLimitCard extends StatelessWidget {
+  const _MonthlyLimitCard({required this.snapshot, required this.hide});
+  final DashboardSnapshot snapshot;
+  final bool hide;
+
+  @override
+  Widget build(BuildContext context) {
+    final currency = snapshot.currency;
+    if (!snapshot.hasMonthlyLimit) {
+      return Material(
+        color: AppColors.purple.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: () => context.push(AppRoutes.budgets),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.purple.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.flag_rounded,
+                    color: AppColors.purple,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Set monthly spending limit',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Track spent vs remaining from your expenses',
+                        style: TextStyle(color: AppColors.slate, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.slate),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final limit = snapshot.monthlyLimitMinor!;
+    final spent = snapshot.monthlyLimitSpentMinor ?? 0;
+    final remaining = snapshot.monthlyLimitRemainingMinor ?? (limit - spent);
+    final util = snapshot.monthlyLimitUtilization;
+    final color = util >= 1
+        ? AppColors.coral
+        : util >= 0.9
+            ? AppColors.orange
+            : util >= 0.75
+                ? AppColors.yellow
+                : AppColors.teal;
+
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: () => context.push(AppRoutes.budgets),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFEEF0F3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Monthly limit',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                    ),
+                  ),
+                  Text(
+                    '${(util * 100).clamp(0, 999).round()}% used',
+                    style: TextStyle(
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: util.clamp(0, 1),
+                  minHeight: 8,
+                  backgroundColor: const Color(0xFFEEF0F3),
+                  color: color,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _limitKv(
+                      'Spent',
+                      Money.fromMinor(spent, currency).format(hide: hide),
+                      AppColors.coral,
+                    ),
+                  ),
+                  Expanded(
+                    child: _limitKv(
+                      'Remaining',
+                      Money.fromMinor(remaining, currency).format(hide: hide),
+                      remaining < 0 ? AppColors.coral : AppColors.teal,
+                    ),
+                  ),
+                  Expanded(
+                    child: _limitKv(
+                      'Limit',
+                      Money.fromMinor(limit, currency).format(hide: hide),
+                      AppColors.slate,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _limitKv(String k, String v, Color c) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(k, style: const TextStyle(color: AppColors.slate, fontSize: 11)),
+        Text(
+          v,
+          style: TextStyle(fontWeight: FontWeight.w800, color: c, fontSize: 13),
+        ),
+      ],
     );
   }
 }

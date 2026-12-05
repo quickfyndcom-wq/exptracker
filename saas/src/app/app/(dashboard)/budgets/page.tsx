@@ -70,19 +70,26 @@ export default function BudgetsPage() {
   }
 
   return (
-    <ModuleScaffold title="Budgets" subtitle="Monthly limits & utilization">
+    <ModuleScaffold
+      title="Budgets"
+      subtitle="Set a monthly spending limit — track spent vs remaining from expenses"
+    >
       {error ? <p className="text-[var(--danger)] text-sm">{error}</p> : null}
       <div className="grid lg:grid-cols-2 gap-5">
-        <FormCard title="Create budget" onSubmit={onSubmit} saving={saving}>
+        <FormCard title="Monthly limit / budget" onSubmit={onSubmit} saving={saving}>
+          <p className="text-sm text-[var(--muted)] -mt-1 mb-2">
+            Leave category empty for an overall monthly limit. Spent and remaining update from logged expenses.
+          </p>
           <Field label="Name">
             <input
               className="input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Monthly limit"
               required
             />
           </Field>
-          <Field label="Limit">
+          <Field label="Monthly limit amount">
             <input
               className="input"
               type="number"
@@ -98,7 +105,7 @@ export default function BudgetsPage() {
               value={form.categoryId}
               onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             >
-              <option value="">All expenses</option>
+              <option value="">All expenses (monthly limit)</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
