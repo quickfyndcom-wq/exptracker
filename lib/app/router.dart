@@ -6,6 +6,7 @@ import '../core/constants/app_constants.dart';
 import '../core/services/providers.dart';
 import '../features/accounts/presentation/screens/account_form_screen.dart';
 import '../features/accounts/presentation/screens/accounts_screen.dart';
+import '../features/accounts/presentation/screens/cash_screen.dart';
 import '../features/accounts/presentation/screens/transfer_screen.dart';
 import '../features/backup/presentation/screens/backup_screen.dart';
 import '../features/bills/presentation/screens/bills_screen.dart';
@@ -107,6 +108,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.transfer,
         builder: (_, _) => const TransferScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.cash,
+        builder: (_, _) => const CashScreen(),
       ),
       GoRoute(path: AppRoutes.loans, builder: (_, _) => const LoansScreen()),
       GoRoute(

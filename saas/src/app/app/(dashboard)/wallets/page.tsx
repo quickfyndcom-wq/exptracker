@@ -59,9 +59,15 @@ export default function ClientWalletsPage() {
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [cashSaving, setCashSaving] = useState(false);
   const [hide, setHide] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [cashAction, setCashAction] = useState<"withdraw" | "add">("withdraw");
+  const [cashAmount, setCashAmount] = useState(0);
+  const [cashNote, setCashNote] = useState("");
+  const [cashWalletId, setCashWalletId] = useState("");
+  const [bankWalletId, setBankWalletId] = useState("");
   const [form, setForm] = useState({
     name: "",
     nickname: "",
@@ -74,6 +80,20 @@ export default function ClientWalletsPage() {
     notes: "",
     includeInTotal: true,
   });
+
+  const cashWallets = useMemo(
+    () => wallets.filter((w) => w.type === "cash"),
+    [wallets],
+  );
+  const bankWallets = useMemo(
+    () =>
+      wallets.filter((w) =>
+        ["current", "savings", "salary", "digitalWallet", "fixedDeposit"].includes(
+          w.type,
+        ),
+      ),
+    [wallets],
+  );
 
   async function load() {
     const res = await fetch("/api/client/wallets");
@@ -168,6 +188,43 @@ export default function ClientWalletsPage() {
     await load();
   }
 
+  async function onCash(e: FormEvent) {
+    e.preventDefault();
+    setCashSaving(true);
+    setError(null);
+    try {
+      const bank =
+        bankWallets.find((w) => w.id === bankWalletId) ?? bankWallets[0];
+      const cash =
+        cashWallets.find((w) => w.id === cashWalletId) ?? cashWallets[0];
+      const res = await fetch("/api/client/wallets/cash", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: cashAction,
+          amount: Number(cashAmount),
+          bankWalletId:
+            cashAction === "withdraw" ? bank?.id ?? bankWalletId : undefined,
+          cashWalletId: cash?.id || cashWalletId || undefined,
+          currency:
+            cashAction === "withdraw"
+              ? bank?.currency
+              : cash?.currency || form.currency,
+          description: cashNote || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Cash action failed");
+      setCashAmount(0);
+      setCashNote("");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Cash action failed");
+    } finally {
+      setCashSaving(false);
+    }
+  }
+
   const mask = (value: string) => (hide ? "••••••" : value);
 
   return (
@@ -199,6 +256,108 @@ export default function ClientWalletsPage() {
           </div>
         </div>
       </section>
+
+      <form onSubmit={onCash} className="card p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="display text-2xl">Cash</h2>
+            <p className="text-sm text-[var(--muted)] mt-1">
+              Withdraw from a bank (auto-deduct) or add physical cash.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className={`btn ${cashAction === "withdraw" ? "btn-primary" : "btn-ghost"}`}
+              onClick={() => setCashAction("withdraw")}
+            >
+              Withdraw
+            </button>
+            <button
+              type="button"
+              className={`btn ${cashAction === "add" ? "btn-primary" : "btn-ghost"}`}
+              onClick={() => setCashAction("add")}
+            >
+              Add cash
+            </button>
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {cashAction === "withdraw" && (
+            <div>
+              <label className="block text-sm font-bold mb-1">From bank</label>
+              <select
+                className="input"
+                value={bankWalletId || bankWallets[0]?.id || ""}
+                onChange={(e) => setBankWalletId(e.target.value)}
+                required
+              >
+                {bankWallets.length === 0 && (
+                  <option value="">Add a bank wallet first</option>
+                )}
+                {bankWallets.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {(w.bankName || w.name) +
+                      ` · ${money(w.balanceMinor, w.currency)}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div>
+            <label className="block text-sm font-bold mb-1">Cash wallet</label>
+            <select
+              className="input"
+              value={cashWalletId || cashWallets[0]?.id || ""}
+              onChange={(e) => setCashWalletId(e.target.value)}
+            >
+              {cashWallets.length === 0 && (
+                <option value="">Auto-create Cash</option>
+              )}
+              {cashWallets.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name} · {money(w.balanceMinor, w.currency)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-bold mb-1">Amount</label>
+            <input
+              className="input"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={cashAmount || ""}
+              onChange={(e) => setCashAmount(Number(e.target.value))}
+              required
+            />
+          </div>
+          <div className="md:col-span-3">
+            <label className="block text-sm font-bold mb-1">Note</label>
+            <input
+              className="input"
+              value={cashNote}
+              onChange={(e) => setCashNote(e.target.value)}
+              placeholder={
+                cashAction === "withdraw" ? "ATM · Mall" : "Starting cash"
+              }
+            />
+          </div>
+        </div>
+        <button
+          className="btn btn-primary"
+          disabled={
+            cashSaving || (cashAction === "withdraw" && bankWallets.length === 0)
+          }
+        >
+          {cashSaving
+            ? "Saving…"
+            : cashAction === "withdraw"
+              ? "Withdraw to cash"
+              : "Add cash"}
+        </button>
+      </form>
 
       <form onSubmit={onCreate} className="card p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">

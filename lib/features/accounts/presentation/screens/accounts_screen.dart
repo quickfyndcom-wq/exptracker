@@ -36,6 +36,11 @@ class AccountsScreen extends ConsumerWidget {
           icon: Icon(hide ? Icons.visibility_off : Icons.visibility),
         ),
         IconButton(
+          onPressed: () => context.push(AppRoutes.cash),
+          icon: const Icon(Icons.payments_outlined),
+          tooltip: 'Cash / withdraw',
+        ),
+        IconButton(
           onPressed: () => context.push(AppRoutes.transfer),
           icon: const Icon(Icons.swap_horiz_rounded),
           tooltip: 'Transfer',
@@ -98,6 +103,7 @@ class AccountsScreen extends ConsumerWidget {
                 hide: hide,
                 onAdd: () => context.push(AppRoutes.addAccount),
                 onTransfer: () => context.push(AppRoutes.transfer),
+                onCash: () => context.push(AppRoutes.cash),
               ),
               const SizedBox(height: 18),
               for (final entry in byCountry.entries) ...[
@@ -147,6 +153,7 @@ class _CombinedHero extends StatelessWidget {
     required this.hide,
     required this.onAdd,
     required this.onTransfer,
+    required this.onCash,
   });
 
   final Money balance;
@@ -154,6 +161,7 @@ class _CombinedHero extends StatelessWidget {
   final bool hide;
   final VoidCallback onAdd;
   final VoidCallback onTransfer;
+  final VoidCallback onCash;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +234,15 @@ class _CombinedHero extends StatelessWidget {
                   onTap: onAdd,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _HeroAction(
+                  icon: Icons.payments_outlined,
+                  label: 'Cash',
+                  onTap: onCash,
+                ),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: _HeroAction(
                   icon: Icons.swap_horiz_rounded,
@@ -679,6 +695,29 @@ class _ExpandableAccountCardState
                     ],
                   ),
                 ),
+            if (a.type == AccountType.cash.name) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push(AppRoutes.cash),
+                      icon: const Icon(Icons.atm_rounded, size: 18),
+                      label: const Text('Withdraw'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => context.push(AppRoutes.cash),
+                      icon: const Icon(Icons.payments_outlined, size: 18),
+                      label: const Text('Add cash'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: const Text(

@@ -31,6 +31,39 @@ class LoanRepository {
         .get();
   }
 
+  /// Mark unpaid EMIs as dueToday / overdue from calendar dates.
+  Future<void> refreshInstallmentStatuses({String? loanId}) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final rows = await (_db.select(_db.loanInstallments)
+          ..where(
+            (t) => t.status.isNotIn([
+              PaymentOccurrenceStatus.paid.name,
+              PaymentOccurrenceStatus.partiallyPaid.name,
+            ]),
+          ))
+        .get();
+    for (final row in rows) {
+      if (loanId != null && row.loanId != loanId) continue;
+      final local = row.dueDate.toLocal();
+      final due = DateTime(local.year, local.month, local.day);
+      final next = due.isBefore(today)
+          ? PaymentOccurrenceStatus.overdue.name
+          : due.isAtSameMomentAs(today)
+              ? PaymentOccurrenceStatus.dueToday.name
+              : PaymentOccurrenceStatus.upcoming.name;
+      if (next == row.status) continue;
+      await (_db.update(_db.loanInstallments)
+            ..where((t) => t.id.equals(row.id)))
+          .write(
+        LoanInstallmentsCompanion(
+          status: Value(next),
+          updatedAt: Value(DateTime.now().toUtc()),
+        ),
+      );
+    }
+  }
+
   Future<String> createLoan({
     required String name,
     required String lender,
@@ -81,18 +114,21 @@ class LoanRepository {
               annualRatePercent: annualRatePercent,
               tenureMonths: durationMonths,
               startDate: startDate,
+              dueDay: paymentDueDay,
             ),
             InterestMethod.flatRate => FinancialMath.flatSchedule(
               principal: principal,
               annualRatePercent: annualRatePercent,
               tenureMonths: durationMonths,
               startDate: startDate,
+              dueDay: paymentDueDay,
             ),
             InterestMethod.zeroInterest ||
             InterestMethod.manual => FinancialMath.zeroInterestSchedule(
               principal: principal,
               tenureMonths: durationMonths,
               startDate: startDate,
+              dueDay: paymentDueDay,
             ),
           };
 

@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { groupHistory, type DashTx } from "@/lib/dashboard-stats";
+import { AiAutofillHint } from "./AiAutofillHint";
 
 type Wallet = { id: string; name: string };
 type Category = { id: string; name: string; kind: string; colorHex?: string };
@@ -159,6 +160,42 @@ export default function ClientTransactionsPage() {
       </div>
 
       <form onSubmit={onCreate} className="card p-5 grid gap-4 md:grid-cols-3">
+        <div className="md:col-span-3">
+          <AiAutofillHint
+            kind="product"
+            preferredCurrency="AED"
+            onResult={(data) => {
+              setForm((f) => ({
+                ...f,
+                type: "expense",
+                amount:
+                  typeof data.amount === "number"
+                    ? String(data.amount)
+                    : f.amount,
+                merchant:
+                  typeof data.name === "string" && data.name
+                    ? data.name
+                    : f.merchant,
+                description:
+                  typeof data.description === "string" && data.description
+                    ? data.description
+                    : typeof data.notes === "string" && data.notes
+                      ? data.notes
+                      : f.description,
+              }));
+              if (typeof data.categoryHint === "string" && data.categoryHint) {
+                const match = categories.find((c) =>
+                  c.name
+                    .toLowerCase()
+                    .includes(String(data.categoryHint).toLowerCase()),
+                );
+                if (match) {
+                  setForm((f) => ({ ...f, categoryId: match.id }));
+                }
+              }
+            }}
+          />
+        </div>
         <div>
           <label className="block text-sm font-bold mb-1">Type</label>
           <select

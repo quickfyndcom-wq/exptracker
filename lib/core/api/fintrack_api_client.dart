@@ -216,6 +216,75 @@ class FintrackApiClient {
 
   Future<void> logout() => _session.clear();
 
+  /// Add physical cash, or withdraw from a bank into cash (deducts bank).
+  Future<Map<String, dynamic>> cashOperation({
+    required String action, // add | withdraw
+    required double amount,
+    String? bankWalletId,
+    String? cashWalletId,
+    String? currency,
+    double? destinationAmount,
+    String? description,
+  }) async {
+    final res = await _http.post(
+      _uri('/api/app/wallets/cash'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({
+        'action': action,
+        'amount': amount,
+        if (bankWalletId != null) 'bankWalletId': bankWalletId,
+        if (cashWalletId != null) 'cashWalletId': cashWalletId,
+        if (currency != null) 'currency': currency,
+        if (destinationAmount != null) 'destinationAmount': destinationAmount,
+        if (description != null) 'description': description,
+      }),
+    );
+    return await _decode(res) as Map<String, dynamic>;
+  }
+
+  /// AI tip when switching wallet/loan/transfer currency (OpenAI via SaaS).
+  Future<Map<String, dynamic>> currencyGuide({
+    required String fromCurrency,
+    required String toCurrency,
+    String? context,
+    double? amountMajor,
+    double? convertedAmountMajor,
+    double? rate,
+  }) async {
+    final res = await _http.post(
+      _uri('/api/app/ai/currency-guide'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({
+        'fromCurrency': fromCurrency,
+        'toCurrency': toCurrency,
+        if (context != null) 'context': context,
+        if (amountMajor != null) 'amountMajor': amountMajor,
+        if (convertedAmountMajor != null)
+          'convertedAmountMajor': convertedAmountMajor,
+        if (rate != null) 'rate': rate,
+      }),
+    );
+    return await _decode(res) as Map<String, dynamic>;
+  }
+
+  /// AI autofill for loan / bill / transaction / product forms.
+  Future<Map<String, dynamic>> aiAutofill({
+    required String kind,
+    required String prompt,
+    String? preferredCurrency,
+  }) async {
+    final res = await _http.post(
+      _uri('/api/app/ai/autofill'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({
+        'kind': kind,
+        'prompt': prompt,
+        if (preferredCurrency != null) 'preferredCurrency': preferredCurrency,
+      }),
+    );
+    return await _decode(res) as Map<String, dynamic>;
+  }
+
   /// Email a notification to the linked client account (Resend via SaaS).
   Future<void> notifyEmail({
     required String subject,

@@ -152,9 +152,11 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Add as many bank accounts as you need — each keeps its own balance.',
-                      style: TextStyle(
+                    Text(
+                      _type == AccountType.cash
+                          ? 'Cash wallet for everyday spending. After saving, use Cash → Withdraw to pull money from a bank (bank is auto-deducted).'
+                          : 'Add as many bank accounts as you need — each keeps its own balance.',
+                      style: const TextStyle(
                         color: AppColors.slate,
                         fontSize: 12,
                         height: 1.3,

@@ -197,6 +197,137 @@ class AccountRepository {
     );
   }
 
+  /// Active cash wallets (optionally filtered by currency).
+  Future<List<Account>> getCashAccounts({String? currency}) async {
+    final all = await getActiveAccounts();
+    return all
+        .where((a) => a.type == AccountType.cash.name)
+        .where(
+          (a) =>
+              currency == null ||
+              a.currency.toUpperCase() == currency.toUpperCase(),
+        )
+        .toList();
+  }
+
+  /// Bank-like wallets that can fund a cash withdrawal.
+  Future<List<Account>> getBankAccountsForCash({String? currency}) async {
+    final all = await getActiveAccounts();
+    const bankTypes = {
+      AccountType.current,
+      AccountType.savings,
+      AccountType.salary,
+      AccountType.digitalWallet,
+    };
+    return all
+        .where((a) => bankTypes.any((t) => t.name == a.type))
+        .where((a) => !a.name.contains('(liability)'))
+        .where(
+          (a) =>
+              currency == null ||
+              a.currency.toUpperCase() == currency.toUpperCase(),
+        )
+        .toList();
+  }
+
+  /// Create a Cash wallet if none exists for [currency].
+  Future<Account> ensureCashAccount({
+    required String currency,
+    String countryCode = 'AE',
+  }) async {
+    final existing = await getCashAccounts(currency: currency);
+    if (existing.isNotEmpty) return existing.first;
+    final id = await createAccount(
+      name: 'Cash',
+      type: AccountType.cash,
+      currency: currency.toUpperCase(),
+      countryCode: countryCode,
+      openingBalance: Money.zero(currency),
+      openingBalanceDate: DateTime.now(),
+      colorValue: 0xFFF4B860,
+      iconName: 'payments',
+      notes: 'Physical cash wallet',
+    );
+    final created = await getById(id);
+    if (created == null) {
+      throw const ValidationFailure('Failed to create cash wallet');
+    }
+    return created;
+  }
+
+  /// Top up physical cash without touching a bank (found cash / starting cash).
+  Future<String> addCash({
+    required String cashAccountId,
+    required Money amount,
+    String? description,
+  }) async {
+    if (amount.minorUnits <= 0) {
+      throw const ValidationFailure('Enter a cash amount greater than zero');
+    }
+    final cash = await getById(cashAccountId);
+    if (cash == null || cash.type != AccountType.cash.name) {
+      throw const ValidationFailure('Select a cash wallet');
+    }
+    if (cash.currency != amount.currency) {
+      throw const ValidationFailure('Cash amount currency must match wallet');
+    }
+    final next = Money.fromMinor(
+      cash.currentBalanceMinor + amount.minorUnits,
+      cash.currency,
+    );
+    return reconcile(
+      accountId: cashAccountId,
+      actualBalance: next,
+      reason: description?.trim().isNotEmpty == true
+          ? description!.trim()
+          : 'Add cash',
+    );
+  }
+
+  /// ATM / bank cash withdrawal: deduct bank, credit cash wallet.
+  Future<String> withdrawCashFromBank({
+    required String bankAccountId,
+    required String cashAccountId,
+    required Money amount,
+    String? description,
+    Money? destinationAmount,
+    String? exchangeRate,
+    DateTime? fxAsOf,
+  }) async {
+    if (amount.minorUnits <= 0) {
+      throw const ValidationFailure('Enter a withdrawal amount greater than zero');
+    }
+    final bank = await getById(bankAccountId);
+    final cash = await getById(cashAccountId);
+    if (bank == null) {
+      throw const ValidationFailure('Select a bank account');
+    }
+    if (cash == null || cash.type != AccountType.cash.name) {
+      throw const ValidationFailure('Select a cash wallet');
+    }
+    if (bank.id == cash.id) {
+      throw const ValidationFailure('Bank and cash must be different wallets');
+    }
+    if (bank.currency != amount.currency) {
+      throw const ValidationFailure('Amount must match the bank currency');
+    }
+    if (bank.type == AccountType.cash.name) {
+      throw const ValidationFailure('Choose a bank account, not cash');
+    }
+    final note = description?.trim().isNotEmpty == true
+        ? description!.trim()
+        : 'Cash withdrawal from ${bank.bankName ?? bank.name}';
+    return transfer(
+      fromAccountId: bankAccountId,
+      toAccountId: cashAccountId,
+      amount: amount,
+      description: note,
+      destinationAmount: destinationAmount,
+      exchangeRate: exchangeRate,
+      fxAsOf: fxAsOf,
+    );
+  }
+
   Future<String> transfer({
     required String fromAccountId,
     required String toAccountId,

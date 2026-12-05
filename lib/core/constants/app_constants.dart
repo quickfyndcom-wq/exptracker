@@ -52,7 +52,24 @@ class CurrencyCatalog {
     'OMR',
   ];
 
+  /// Friendly labels for UAE / India / others in loan & transfer pickers.
+  static const Map<String, String> labels = {
+    'AED': 'UAE · AED',
+    'INR': 'India · INR',
+    'USD': 'US · USD',
+    'EUR': 'Euro · EUR',
+    'GBP': 'UK · GBP',
+    'SAR': 'Saudi · SAR',
+    'QAR': 'Qatar · QAR',
+    'KWD': 'Kuwait · KWD',
+    'BHD': 'Bahrain · BHD',
+    'OMR': 'Oman · OMR',
+  };
+
   static int decimalsFor(String code) => minorUnits[code.toUpperCase()] ?? 2;
+
+  static String labelFor(String code) =>
+      labels[code.toUpperCase()] ?? code.toUpperCase();
 }
 
 /// Common country codes for multi-country bank accounts.
@@ -109,6 +126,7 @@ class AppRoutes {
   static const String addAccount = '/accounts/add';
   static const String editAccount = '/accounts/:id/edit';
   static const String transfer = '/accounts/transfer';
+  static const String cash = '/accounts/cash';
   static const String loans = '/loans';
   static const String loanDetail = '/loans/:id';
   static const String addLoan = '/loans/add';

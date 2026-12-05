@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
+import '../../../../core/api/fintrack_api_client.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -28,6 +29,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   bool _saving = false;
   String? _error;
   String? _rateHint;
+  String? _aiTip;
+  bool _aiBusy = false;
+  String? _lastGuidePair;
 
   @override
   void initState() {
@@ -66,30 +70,89 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
 
   Future<void> _refreshRateHint() async {
     if (!_crossCurrency) {
-      setState(() => _rateHint = null);
+      setState(() {
+        _rateHint = null;
+        _aiTip = null;
+        _lastGuidePair = null;
+      });
       return;
     }
     try {
-      final quote = await ref.read(fxServiceProvider).findRate(
-            _fromAcc!.currency,
-            _toAcc!.currency,
-          );
+      final fromCcy = _fromAcc!.currency;
+      final toCcy = _toAcc!.currency;
+      final quote = await ref.read(fxServiceProvider).findRate(fromCcy, toCcy);
       if (!mounted) return;
       if (quote == null) {
-        setState(() => _rateHint = 'No rate found. Enter destination amount manually.');
+        setState(() =>
+            _rateHint = 'No rate found. Enter destination amount manually.');
+        await _loadAiGuide(
+          fromCcy: fromCcy,
+          toCcy: toCcy,
+          amountMajor: double.tryParse(_amount.text),
+        );
         return;
+      }
+      double? convertedMajor;
+      if (_amount.text.trim().isNotEmpty) {
+        final src = Money.fromMajorString(_amount.text, fromCcy);
+        final converted = src.convertTo(toCcy, quote.rate);
+        _destAmount.text = converted.majorDecimal.toStringAsFixed(
+          CurrencyCatalog.decimalsFor(toCcy),
+        );
+        convertedMajor = converted.majorDecimal.toDouble();
       }
       setState(() {
         _rateHint =
-            '1 ${_fromAcc!.currency} = ${quote.rate} ${_toAcc!.currency}';
+            '1 $fromCcy = ${quote.rate} $toCcy · ${CurrencyCatalog.labelFor(fromCcy)} → ${CurrencyCatalog.labelFor(toCcy)}';
       });
-      if (_amount.text.trim().isNotEmpty) {
-        final src = Money.fromMajorString(_amount.text, _fromAcc!.currency);
-        final converted = src.convertTo(_toAcc!.currency, quote.rate);
-        _destAmount.text = converted.majorDecimal.toString();
-      }
+      await _loadAiGuide(
+        fromCcy: fromCcy,
+        toCcy: toCcy,
+        amountMajor: double.tryParse(_amount.text),
+        convertedAmountMajor: convertedMajor,
+        rate: quote.rate.toDouble(),
+      );
     } catch (_) {
       setState(() => _rateHint = 'Unable to load exchange rate');
+    }
+  }
+
+  Future<void> _loadAiGuide({
+    required String fromCcy,
+    required String toCcy,
+    double? amountMajor,
+    double? convertedAmountMajor,
+    double? rate,
+  }) async {
+    final pair = '$fromCcy>$toCcy';
+    if (_lastGuidePair == pair && _aiTip != null) return;
+    _lastGuidePair = pair;
+    setState(() => _aiBusy = true);
+    try {
+      final guide = await FintrackApiClient().currencyGuide(
+        fromCurrency: fromCcy,
+        toCurrency: toCcy,
+        context: 'transfer',
+        amountMajor: amountMajor,
+        convertedAmountMajor: convertedAmountMajor,
+        rate: rate,
+      );
+      if (!mounted) return;
+      final tips = (guide['tips'] is List)
+          ? (guide['tips'] as List).whereType<String>().take(2).join(' · ')
+          : '';
+      setState(() {
+        _aiTip =
+            '${guide['summary'] ?? ''}${tips.isEmpty ? '' : '\n$tips'}';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _aiTip =
+            'Sending ${CurrencyCatalog.labelFor(fromCcy)} → ${CurrencyCatalog.labelFor(toCcy)}. Destination amount uses your FX rate.';
+      });
+    } finally {
+      if (mounted) setState(() => _aiBusy = false);
     }
   }
 
@@ -183,12 +246,17 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   .map(
                     (a) => DropdownMenuItem(
                       value: a.id,
-                      child: Text('${a.name} (${a.currency})'),
+                      child: Text(
+                        '${a.name} · ${CurrencyCatalog.labelFor(a.currency)}',
+                      ),
                     ),
                   )
                   .toList(),
               onChanged: (v) {
-                setState(() => _from = v);
+                setState(() {
+                  _from = v;
+                  _lastGuidePair = null;
+                });
                 _refreshRateHint();
               },
             ),
@@ -201,12 +269,17 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   .map(
                     (a) => DropdownMenuItem(
                       value: a.id,
-                      child: Text('${a.name} (${a.currency})'),
+                      child: Text(
+                        '${a.name} · ${CurrencyCatalog.labelFor(a.currency)}',
+                      ),
                     ),
                   )
                   .toList(),
               onChanged: (v) {
-                setState(() => _to = v);
+                setState(() {
+                  _to = v;
+                  _lastGuidePair = null;
+                });
                 _refreshRateHint();
               },
             ),
@@ -225,19 +298,32 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Cross-currency transfer',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                    Text(
+                      'Cross-currency · ${CurrencyCatalog.labelFor(_fromAcc!.currency)} → ${CurrencyCatalog.labelFor(_toAcc!.currency)}',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     if (_rateHint != null)
                       Text(
                         _rateHint!,
                         style: const TextStyle(color: AppColors.slate),
                       ),
+                    if (_aiBusy)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: LinearProgressIndicator(minHeight: 2),
+                      ),
+                    if (_aiTip != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _aiTip!,
+                        style: const TextStyle(fontSize: 13, height: 1.35),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     FinAmountField(
                       controller: _destAmount,
-                      label: 'Destination amount (${_toAcc?.currency ?? ''})',
+                      label:
+                          'Destination amount (${_toAcc?.currency ?? ''})',
                       currency: _toAcc?.currency ?? 'AED',
                     ),
                   ],

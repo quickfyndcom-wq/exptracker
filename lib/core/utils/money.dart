@@ -224,12 +224,14 @@ class FinancialMath {
     required Decimal annualRatePercent,
     required int tenureMonths,
     required DateTime startDate,
+    int? dueDay,
   }) {
     if (annualRatePercent <= Decimal.zero) {
       return zeroInterestSchedule(
         principal: principal,
         tenureMonths: tenureMonths,
         startDate: startDate,
+        dueDay: dueDay,
       );
     }
 
@@ -261,7 +263,7 @@ class FinancialMath {
       rows.add(
         AmortizationRow(
           installmentNumber: i,
-          dueDate: _due(startDate, i),
+          dueDate: _due(startDate, i, dueDay: dueDay),
           payment: payment,
           principal: principalPart,
           interest: interest,
@@ -276,6 +278,7 @@ class FinancialMath {
     required Money principal,
     required int tenureMonths,
     required DateTime startDate,
+    int? dueDay,
   }) {
     final base = principal.minorUnits ~/ tenureMonths;
     var remainder = principal.minorUnits % tenureMonths;
@@ -290,7 +293,7 @@ class FinancialMath {
       rows.add(
         AmortizationRow(
           installmentNumber: i,
-          dueDate: _due(startDate, i),
+          dueDate: _due(startDate, i, dueDay: dueDay),
           payment: money,
           principal: money,
           interest: Money.zero(principal.currency),
@@ -306,6 +309,7 @@ class FinancialMath {
     required Decimal annualRatePercent,
     required int tenureMonths,
     required DateTime startDate,
+    int? dueDay,
   }) {
     final interest = flatInterest(
       principal: principal,
@@ -332,7 +336,7 @@ class FinancialMath {
       rows.add(
         AmortizationRow(
           installmentNumber: i,
-          dueDate: _due(startDate, i),
+          dueDate: _due(startDate, i, dueDay: dueDay),
           payment: Money.fromMinor(paymentMinor, principal.currency),
           principal: Money.fromMinor(principalMinor, principal.currency),
           interest: Money.fromMinor(interestMinor, principal.currency),
@@ -346,10 +350,16 @@ class FinancialMath {
     return rows;
   }
 
-  static DateTime _due(DateTime startDate, int monthsAhead) {
-    final target = DateTime(startDate.year, startDate.month + monthsAhead, 1);
+  /// Installment 1 falls on [startDate]'s month using [dueDay] (or start day).
+  static DateTime _due(DateTime startDate, int installmentNumber, {int? dueDay}) {
+    final dayOfMonth = dueDay ?? startDate.day;
+    final target = DateTime(
+      startDate.year,
+      startDate.month + (installmentNumber - 1),
+      1,
+    );
     final lastDay = DateTime(target.year, target.month + 1, 0).day;
-    final day = startDate.day > lastDay ? lastDay : startDate.day;
+    final day = dayOfMonth.clamp(1, lastDay);
     return DateTime(target.year, target.month, day);
   }
 }

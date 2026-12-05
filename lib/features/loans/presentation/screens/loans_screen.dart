@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/enums.dart';
+import '../../../../core/database/app_database.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../core/widgets/fin_widgets.dart';
 
@@ -31,7 +33,7 @@ class LoansScreen extends ConsumerWidget {
           if (loans.isEmpty) {
             return EmptyState(
               title: 'No loans',
-              message: 'Track EMIs, amortization and payoff progress.',
+              message: 'Track EMIs in AED, INR or USD with dates and payoff.',
               actionLabel: 'Add loan',
               onAction: () => context.push(AppRoutes.addLoan),
             );
@@ -49,75 +51,9 @@ class LoansScreen extends ConsumerWidget {
               final progress = l.originalPrincipalMinor == 0
                   ? 0.0
                   : 1 -
-                        (l.outstandingPrincipalMinor /
-                            l.originalPrincipalMinor);
+                      (l.outstandingPrincipalMinor / l.originalPrincipalMinor);
               return FinCard(
-                onTap: () async {
-                  final installments = await ref
-                      .read(loanRepositoryProvider)
-                      .installments(l.id);
-                  if (!context.mounted) return;
-                  await showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (ctx) => DraggableScrollableSheet(
-                      expand: false,
-                      initialChildSize: 0.7,
-                      builder: (_, controller) => ListView(
-                        controller: controller,
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          Text(
-                            l.name,
-                            style: Theme.of(ctx).textTheme.titleLarge,
-                          ),
-                          Text('Outstanding ${outstanding.format(hide: hide)}'),
-                          const SizedBox(height: 12),
-                          ...installments.map(
-                            (inst) => ListTile(
-                              title: Text('EMI #${inst.installmentNumber}'),
-                              subtitle: Text(
-                                '${inst.status} · due ${inst.dueDate.toLocal().toString().substring(0, 10)}',
-                              ),
-                              trailing: Text(
-                                Money.fromMinor(
-                                  inst.paymentMinor,
-                                  l.currency,
-                                ).format(hide: hide),
-                              ),
-                              onTap: inst.status == 'paid'
-                                  ? null
-                                  : () async {
-                                      final accounts = await ref
-                                          .read(accountRepositoryProvider)
-                                          .getActiveAccounts();
-                                      final cats = await ref
-                                          .read(transactionRepositoryProvider)
-                                          .expenseCategories();
-                                      final interestCat = cats.firstWhere(
-                                        (c) => c.name.toLowerCase().contains(
-                                          'loan interest',
-                                        ),
-                                        orElse: () => cats.first,
-                                      );
-                                      if (accounts.isEmpty) return;
-                                      await ref
-                                          .read(loanRepositoryProvider)
-                                          .payInstallment(
-                                            loanId: l.id,
-                                            installmentId: inst.id,
-                                            paymentAccountId: accounts.first.id,
-                                            interestCategoryId: interestCat.id,
-                                          );
-                                      if (ctx.mounted) Navigator.pop(ctx);
-                                    },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+                onTap: () => _openInstallments(context, ref, l, hide),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -125,7 +61,7 @@ class LoansScreen extends ConsumerWidget {
                       l.name,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    Text('${l.lender} · ${l.status}'),
+                    Text('${l.lender} · ${l.currency} · ${l.status}'),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
                       value: progress.clamp(0, 1),
@@ -144,6 +80,117 @@ class LoansScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+
+  Future<void> _openInstallments(
+    BuildContext context,
+    WidgetRef ref,
+    Loan l,
+    bool hide,
+  ) async {
+    final repo = ref.read(loanRepositoryProvider);
+    await repo.refreshInstallmentStatuses(loanId: l.id);
+    var installments = await repo.installments(l.id);
+    if (!context.mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModal) {
+            final outstanding = Money.fromMinor(
+              l.outstandingPrincipalMinor,
+              l.currency,
+            );
+            return DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.75,
+              builder: (_, controller) => ListView(
+                controller: controller,
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(l.name, style: Theme.of(ctx).textTheme.titleLarge),
+                  Text(
+                    'Outstanding ${outstanding.format(hide: hide)} · ${l.currency}',
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Paid EMIs are crossed out. Overdue stays open until you pay — balance updates on pay.',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                  const SizedBox(height: 12),
+                  ...installments.map((inst) {
+                    final paid =
+                        inst.status == PaymentOccurrenceStatus.paid.name;
+                    final overdue =
+                        inst.status == PaymentOccurrenceStatus.overdue.name;
+                    final style = TextStyle(
+                      decoration:
+                          paid ? TextDecoration.lineThrough : TextDecoration.none,
+                      color: paid
+                          ? Colors.black45
+                          : overdue
+                              ? Colors.red.shade700
+                              : null,
+                      fontWeight: overdue ? FontWeight.w700 : null,
+                    );
+                    return ListTile(
+                      title: Text(
+                        'EMI #${inst.installmentNumber}',
+                        style: style,
+                      ),
+                      subtitle: Text(
+                        '${inst.status} · due ${inst.dueDate.toLocal().toString().substring(0, 10)}',
+                        style: style,
+                      ),
+                      trailing: Text(
+                        Money.fromMinor(
+                          inst.paymentMinor,
+                          l.currency,
+                        ).format(hide: hide),
+                        style: style,
+                      ),
+                      onTap: paid
+                          ? null
+                          : () async {
+                              final accounts = await ref
+                                  .read(accountRepositoryProvider)
+                                  .getActiveAccounts();
+                              final matching = accounts
+                                  .where((a) => a.currency == l.currency)
+                                  .toList();
+                              final payFrom = matching.isNotEmpty
+                                  ? matching.first
+                                  : (accounts.isEmpty ? null : accounts.first);
+                              if (payFrom == null) return;
+                              final cats = await ref
+                                  .read(transactionRepositoryProvider)
+                                  .expenseCategories();
+                              final interestCat = cats.firstWhere(
+                                (c) => c.name
+                                    .toLowerCase()
+                                    .contains('loan interest'),
+                                orElse: () => cats.first,
+                              );
+                              await repo.payInstallment(
+                                loanId: l.id,
+                                installmentId: inst.id,
+                                paymentAccountId: payFrom.id,
+                                interestCategoryId: interestCat.id,
+                              );
+                              installments = await repo.installments(l.id);
+                              if (ctx.mounted) setModal(() {});
+                            },
+                    );
+                  }),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
