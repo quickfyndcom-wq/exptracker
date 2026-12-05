@@ -64,6 +64,8 @@ class MoreScreen extends ConsumerWidget {
           AppRoutes.backup, AppColors.slate),
       _ProfileLink('Cloud', 'License & sync', Icons.cloud_outlined,
           AppRoutes.cloud, AppColors.teal),
+      _ProfileLink('Plans', 'Free · trial · paid', Icons.workspace_premium_outlined,
+          AppRoutes.plans, AppColors.purple),
     ];
 
     return FinScaffold(

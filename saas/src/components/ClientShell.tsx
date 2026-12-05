@@ -43,6 +43,7 @@ const groups: { title: string; items: NavItem[] }[] = [
       { href: "/app/loans", label: "Loans", icon: "loan" },
       { href: "/app/credit-cards", label: "Cards", icon: "card" },
       { href: "/app/debts", label: "Borrowed", icon: "hand" },
+      { href: "/app/splits", label: "Split bills", icon: "heart" },
     ],
   },
   {

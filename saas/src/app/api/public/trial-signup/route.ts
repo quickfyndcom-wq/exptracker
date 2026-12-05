@@ -10,7 +10,7 @@ import {
 import { sendWelcomeTrialEmail } from "@/lib/email";
 import { ensureDefaultCategories } from "@/lib/org-defaults";
 
-const TRIAL_DAYS = 3;
+import { TRIAL_DAYS } from "@/lib/plans";
 
 const schema = z.object({
   organizationName: z.string().min(2).max(120),
@@ -25,7 +25,7 @@ function licenseKey() {
   return `FT-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12)}`;
 }
 
-/** Public self-serve 3-day trial signup. */
+/** Public self-serve 7-day full-access trial signup. */
 export async function POST(req: Request) {
   try {
     const body = schema.parse(await req.json());
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
         data: {
           code: "trial",
           name: "Trial",
-          description: "3-day free trial, then AED 29/month",
+          description: `${TRIAL_DAYS}-day full access, then Free (limited) or subscribe`,
           priceMonthly: 0,
           priceYearly: 0,
           currency: "AED",
@@ -57,10 +57,14 @@ export async function POST(req: Request) {
           trialDays: TRIAL_DAYS,
           isTrial: true,
           featuresJson: JSON.stringify([
-            "expense",
-            "income",
-            "wallets",
+            "all_features",
+            "ai",
+            "remittances",
+            "loans",
+            "debt_hub",
+            "splits",
             "reports",
+            "cloud_sync",
             "trial",
           ]),
         },
@@ -71,7 +75,7 @@ export async function POST(req: Request) {
         data: {
           trialDays: TRIAL_DAYS,
           isTrial: true,
-          description: "3-day free trial, then AED 29/month",
+          description: `${TRIAL_DAYS}-day full access, then Free (limited) or subscribe`,
         },
       });
     }

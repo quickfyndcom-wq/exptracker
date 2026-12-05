@@ -4,17 +4,21 @@ import { prisma } from "@/lib/prisma";
 export type EntitlementStatus =
   | "active"
   | "trialing"
+  | "free"
   | "expired"
   | "suspended";
 
 export type OrgEntitlement = {
   status: EntitlementStatus;
   accessAllowed: boolean;
+  /** True when on Free (limited) or trial ended — show upgrade CTAs. */
   mustPay: boolean;
+  limited: boolean;
   organizationStatus: string;
   subscriptionStatus: string | null;
   planName: string | null;
   planCode: string | null;
+  features: string[];
   trialEndsAt: string | null;
   endsAt: string | null;
   /** Whole days left (0 on last day). Null when not trialing. */
@@ -23,6 +27,16 @@ export type OrgEntitlement = {
   minutesLeft: number | null;
   label: string;
 };
+
+function parseFeatures(featuresJson: string | null | undefined): string[] {
+  if (!featuresJson) return [];
+  try {
+    const v = JSON.parse(featuresJson);
+    return Array.isArray(v) ? v.map(String) : [];
+  } catch {
+    return [];
+  }
+}
 
 function countdown(until: Date, now: Date) {
   const ms = until.getTime() - now.getTime();
@@ -55,10 +69,12 @@ export async function getOrgEntitlement(
       status: "suspended",
       accessAllowed: false,
       mustPay: false,
+      limited: true,
       organizationStatus: "MISSING",
       subscriptionStatus: null,
       planName: null,
       planCode: null,
+      features: [],
       trialEndsAt: null,
       endsAt: null,
       daysLeft: null,
@@ -73,10 +89,12 @@ export async function getOrgEntitlement(
       status: "suspended",
       accessAllowed: false,
       mustPay: false,
+      limited: true,
       organizationStatus: org.status,
       subscriptionStatus: null,
       planName: null,
       planCode: null,
+      features: [],
       trialEndsAt: null,
       endsAt: null,
       daysLeft: null,
@@ -99,33 +117,65 @@ export async function getOrgEntitlement(
   const endsAt = subscription?.endsAt ?? null;
   const subStatus = subscription?.status ?? null;
 
+  const planFeatures = parseFeatures(subscription?.plan.featuresJson);
+  const planCode = subscription?.plan.code ?? null;
+
+  // Free forever (limited)
+  if (subStatus === "ACTIVE" && planCode === "free") {
+    return {
+      status: "free",
+      accessAllowed: true,
+      mustPay: true,
+      limited: true,
+      organizationStatus: org.status,
+      subscriptionStatus: subStatus,
+      planName: subscription?.plan.name ?? "Free",
+      planCode: "free",
+      features: planFeatures,
+      trialEndsAt: trialEndsAt?.toISOString() ?? null,
+      endsAt: endsAt?.toISOString() ?? null,
+      daysLeft: null,
+      hoursLeft: null,
+      minutesLeft: null,
+      label: "Free plan · limited features — upgrade for full access",
+    };
+  }
+
   // Paid and still valid
   if (subStatus === "ACTIVE") {
     if (endsAt && endsAt.getTime() <= now.getTime()) {
       return {
-        status: "expired",
-        accessAllowed: false,
+        status: "free",
+        accessAllowed: true,
         mustPay: true,
+        limited: true,
         organizationStatus: org.status,
         subscriptionStatus: subStatus,
-        planName: subscription?.plan.name ?? null,
-        planCode: subscription?.plan.code ?? null,
+        planName: "Free",
+        planCode: "free",
+        features: parseFeatures(
+          (
+            await prisma.plan.findFirst({ where: { code: "free" } })
+          )?.featuresJson,
+        ),
         trialEndsAt: trialEndsAt?.toISOString() ?? null,
         endsAt: endsAt.toISOString(),
         daysLeft: 0,
         hoursLeft: 0,
         minutesLeft: 0,
-        label: "Subscription ended — pay to continue",
+        label: "Subscription ended — you're on Free (limited). Upgrade anytime.",
       };
     }
     return {
       status: "active",
       accessAllowed: true,
       mustPay: false,
+      limited: false,
       organizationStatus: org.status,
       subscriptionStatus: subStatus,
       planName: subscription?.plan.name ?? null,
-      planCode: subscription?.plan.code ?? null,
+      planCode,
+      features: planFeatures,
       trialEndsAt: trialEndsAt?.toISOString() ?? null,
       endsAt: endsAt?.toISOString() ?? null,
       daysLeft: null,
@@ -152,51 +202,66 @@ export async function getOrgEntitlement(
         status: "trialing",
         accessAllowed: true,
         mustPay: false,
+        limited: false,
         organizationStatus: org.status,
         subscriptionStatus: subStatus,
         planName: subscription?.plan.name ?? null,
-        planCode: subscription?.plan.code ?? null,
+        planCode,
+        features: planFeatures.length
+          ? planFeatures
+          : parseFeatures(
+              (
+                await prisma.plan.findFirst({ where: { code: "trial" } })
+              )?.featuresJson,
+            ),
         trialEndsAt: end.toISOString(),
         endsAt: endsAt?.toISOString() ?? null,
         daysLeft: c.daysLeft,
         hoursLeft: c.hoursLeft,
         minutesLeft: c.minutesLeft,
-        label: `Free trial · ${dayLabel}`,
+        label: `Full-access trial · ${dayLabel}`,
       };
     }
 
-    // Trial ended — full lock until payment
+    // Trial ended — drop to Free (limited), not a hard lock
+    const freePlan = await prisma.plan.findFirst({ where: { code: "free" } });
     return {
-      status: "expired",
-      accessAllowed: false,
+      status: "free",
+      accessAllowed: true,
       mustPay: true,
+      limited: true,
       organizationStatus: org.status,
       subscriptionStatus: subStatus,
-      planName: subscription?.plan.name ?? null,
-      planCode: subscription?.plan.code ?? null,
+      planName: freePlan?.name ?? "Free",
+      planCode: "free",
+      features: parseFeatures(freePlan?.featuresJson),
       trialEndsAt: end?.toISOString() ?? null,
       endsAt: endsAt?.toISOString() ?? null,
       daysLeft: 0,
       hoursLeft: 0,
       minutesLeft: 0,
-      label: "Trial ended — pay to continue",
+      label:
+        "Trial ended — Free (limited) is still available. Subscribe for full features.",
     };
   }
 
-  // No subscription / unknown — treat as must pay
+  // No subscription — Free limited
+  const freePlan = await prisma.plan.findFirst({ where: { code: "free" } });
   return {
-    status: "expired",
-    accessAllowed: false,
+    status: "free",
+    accessAllowed: true,
     mustPay: true,
+    limited: true,
     organizationStatus: org.status,
     subscriptionStatus: subStatus,
-    planName: subscription?.plan.name ?? null,
-    planCode: subscription?.plan.code ?? null,
+    planName: freePlan?.name ?? "Free",
+    planCode: "free",
+    features: parseFeatures(freePlan?.featuresJson),
     trialEndsAt: trialEndsAt?.toISOString() ?? null,
     endsAt: endsAt?.toISOString() ?? null,
-    daysLeft: 0,
-    hoursLeft: 0,
-    minutesLeft: 0,
-    label: "No active plan — pay to continue",
+    daysLeft: null,
+    hoursLeft: null,
+    minutesLeft: null,
+    label: "Free plan · limited features — upgrade anytime",
   };
 }

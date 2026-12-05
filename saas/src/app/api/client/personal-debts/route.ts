@@ -10,6 +10,7 @@ const schema = z.object({
   direction: z.enum(["borrowed", "lent"]),
   principal: z.number().positive(),
   currency: z.string().default("AED"),
+  interestRatePercent: z.number().min(0).default(0),
   notes: z.string().optional(),
 });
 
@@ -17,7 +18,10 @@ export async function GET(req: Request) {
   try {
     const session = await requireClient(req);
     const rows = await prisma.personalDebt.findMany({
-      where: { organizationId: session.organizationId },
+      where: {
+        organizationId: session.organizationId,
+        status: { not: "deleted" },
+      },
       include: { repayments: { orderBy: { paidAt: "desc" }, take: 3 } },
       orderBy: { createdAt: "desc" },
     });
@@ -39,6 +43,8 @@ export async function POST(req: Request) {
         direction: body.direction,
         principalMinor,
         outstandingMinor: principalMinor,
+        accruedInterestMinor: 0,
+        interestRatePercent: body.interestRatePercent,
         currency: body.currency,
         notes: body.notes?.trim() || null,
       },
@@ -47,5 +53,27 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof z.ZodError) return jsonError(zodMessage(e));
     return clientCatch(e, "Failed to create debt");
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await requireClient(req);
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+    if (!id) return jsonError("Debt id required");
+
+    const debt = await prisma.personalDebt.findFirst({
+      where: { id, organizationId: session.organizationId },
+    });
+    if (!debt) return jsonError("Debt not found", 404);
+
+    await prisma.personalDebt.update({
+      where: { id },
+      data: { status: "deleted" },
+    });
+    return jsonOk({ ok: true });
+  } catch (e) {
+    return clientCatch(e, "Failed to delete debt");
   }
 }

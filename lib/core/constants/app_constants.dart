@@ -143,6 +143,7 @@ class AppRoutes {
   static const String reports = '/reports';
   static const String salary = '/salary';
   static const String settings = '/settings';
+  static const String plans = '/settings/plans';
   static const String backup = '/backup';
   static const String cloud = '/cloud';
   static const String notifications = '/notifications';

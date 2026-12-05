@@ -198,6 +198,53 @@ class FinancialMath {
     );
   }
 
+  /// One period of interest on remaining principal (e.g. 10% of 10,000 = 1,000).
+  /// Used for informal personal debts where rate is charged on outstanding balance.
+  static Money periodInterestOnBalance({
+    required Money principal,
+    required Decimal ratePercent,
+  }) {
+    if (principal.minorUnits <= 0 || ratePercent <= Decimal.zero) {
+      return Money.zero(principal.currency);
+    }
+    final interest = principal.majorDecimal *
+        (ratePercent / Decimal.fromInt(100)).toDecimal(
+          scaleOnInfinitePrecision: 12,
+        );
+    return Money.fromMajorString(
+      interest.toStringAsFixed(principal.decimals),
+      principal.currency,
+    );
+  }
+
+  /// Split a repayment: interest first, then principal (reducing balance).
+  static ({Money interest, Money principal, Money leftover}) splitDebtPayment({
+    required Money payment,
+    required Money accruedInterest,
+    required Money outstandingPrincipal,
+  }) {
+    payment._assertSameCurrency(accruedInterest);
+    payment._assertSameCurrency(outstandingPrincipal);
+    final toInterest = Money.fromMinor(
+      payment.minorUnits < accruedInterest.minorUnits
+          ? payment.minorUnits
+          : accruedInterest.minorUnits,
+      payment.currency,
+    );
+    final afterInterest = payment.minorUnits - toInterest.minorUnits;
+    final toPrincipal = Money.fromMinor(
+      afterInterest < outstandingPrincipal.minorUnits
+          ? afterInterest
+          : outstandingPrincipal.minorUnits,
+      payment.currency,
+    );
+    final leftover = Money.fromMinor(
+      payment.minorUnits - toInterest.minorUnits - toPrincipal.minorUnits,
+      payment.currency,
+    );
+    return (interest: toInterest, principal: toPrincipal, leftover: leftover);
+  }
+
   /// Flat-rate total interest = P * annualRate * years.
   static Money flatInterest({
     required Money principal,

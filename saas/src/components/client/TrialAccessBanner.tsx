@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { OrgEntitlement } from "@/lib/entitlement";
 
 function formatRemaining(endsAtIso: string | null, now: number) {
@@ -26,7 +26,6 @@ export function TrialAccessBanner({
   onLockChange?: (locked: boolean) => void;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [entitlement, setEntitlement] = useState<OrgEntitlement | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [license, setLicense] = useState<string | null>(null);
@@ -71,55 +70,44 @@ export function TrialAccessBanner({
   const onAccount =
     pathname === "/app/account" || pathname.startsWith("/app/account/");
 
+  // Hard lock only when access is fully denied (suspended). Free/limited stays usable.
   const locked =
-    !!entitlement &&
-    (!entitlement.accessAllowed || entitlement.status === "expired") &&
-    entitlement.mustPay;
+    !!entitlement && !entitlement.accessAllowed && !entitlement.mustPay;
 
   useEffect(() => {
     onLockChange?.(locked && !onBilling && !onAccount);
   }, [locked, onBilling, onAccount, onLockChange]);
 
-  useEffect(() => {
-    if (!locked) return;
-    if (onBilling || onAccount) return;
-    router.replace("/app/billing?expired=1");
-  }, [locked, onBilling, onAccount, router]);
-
   if (!entitlement) return null;
 
-  // Full-screen style paywall strip when expired (billing page still usable)
-  if (locked || (remaining && remaining.expired)) {
-    if (onBilling || onAccount) {
-      return (
-        <div className="trial-banner is-expired fade-up" role="alert">
-          <div>
-            <strong>Your free trial has ended.</strong> Choose a plan on Billing
-            to unlock the full dashboard again — wallets, bills, reports, and
-            the mobile app.
-          </div>
-          {!onBilling ? (
-            <Link href="/app/billing?expired=1" className="btn btn-primary">
-              Go to billing
-            </Link>
-          ) : null}
-        </div>
-      );
-    }
+  if (entitlement.status === "free" || entitlement.limited) {
     return (
-      <div className="trial-paywall fade-up" role="alert">
-        <div className="trial-paywall-card">
-          <p className="trial-kicker">Trial ended</p>
-          <h2>Pay to continue using FinTrack</h2>
-          <p>
-            Your 3-day free trial is over. Subscribe from{" "}
-            <strong>AED 29 / month</strong> to keep full access on web and
-            mobile.
-          </p>
-          <Link href="/app/billing?expired=1" className="btn btn-primary">
+      <div className="trial-banner is-expired fade-up" role="status">
+        <div>
+          <strong>Free plan · limited features.</strong>{" "}
+          {entitlement.label ||
+            "Upgrade to Starter, Pro, or Business for full access."}
+        </div>
+        {!onBilling ? (
+          <Link href="/app/billing" className="btn btn-primary">
+            View plans
+          </Link>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (locked) {
+    return (
+      <div className="trial-banner is-expired fade-up" role="alert">
+        <div>
+          <strong>Account unavailable.</strong> {entitlement.label}
+        </div>
+        {!onBilling ? (
+          <Link href="/app/billing" className="btn btn-primary">
             Go to billing
           </Link>
-        </div>
+        ) : null}
       </div>
     );
   }

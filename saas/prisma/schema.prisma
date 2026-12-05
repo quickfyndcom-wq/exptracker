@@ -72,6 +72,7 @@ model Organization {
   recurringRules       RecurringPaymentRule[]
   appNotifications     AppNotification[]
   dueAlertLogs         DueAlertLog[]
+  expenseSplits        ExpenseSplit[]
 }
 
 model AppUser {
@@ -442,32 +443,39 @@ model CreditCard {
 }
 
 model PersonalDebt {
-  id               String          @id @default(cuid())
-  organizationId   String
-  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  counterparty     String
-  direction        String
-  principalMinor   Int
-  outstandingMinor Int
-  currency         String          @default("AED")
-  notes            String?
-  status           String          @default("open")
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  repayments       DebtRepayment[]
+  id                   String          @id @default(cuid())
+  organizationId       String
+  organization         Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  counterparty         String
+  direction            String
+  principalMinor       Int
+  outstandingMinor     Int
+  /// Unpaid interest accrued on remaining principal
+  accruedInterestMinor Int             @default(0)
+  /// Monthly % on remaining principal (e.g. 10 = 10%/month)
+  interestRatePercent  Float           @default(0)
+  currency             String          @default("AED")
+  notes                String?
+  status               String          @default("open")
+  lastInterestAt       DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  repayments           DebtRepayment[]
 
   @@index([organizationId])
 }
 
 model DebtRepayment {
-  id          String       @id @default(cuid())
-  debtId      String
-  debt        PersonalDebt @relation(fields: [debtId], references: [id], onDelete: Cascade)
-  amountMinor Int
-  currency    String       @default("AED")
-  paidAt      DateTime     @default(now())
-  notes       String?
-  createdAt   DateTime     @default(now())
+  id                    String       @id @default(cuid())
+  debtId                String
+  debt                  PersonalDebt @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  amountMinor           Int
+  principalAppliedMinor Int          @default(0)
+  interestAppliedMinor  Int          @default(0)
+  currency              String       @default("AED")
+  paidAt                DateTime     @default(now())
+  notes                 String?
+  createdAt             DateTime     @default(now())
 
   @@index([debtId])
 }
@@ -585,6 +593,69 @@ model AppNotification {
 
   @@index([organizationId, createdAt])
   @@index([organizationId, readAt])
+}
+
+/// Shared bill / expense split (Splitwise-style) with invite link.
+model ExpenseSplit {
+  id             String         @id @default(cuid())
+  organizationId String?
+  organization   Organization?  @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  createdByName  String
+  createdByEmail String?
+  title          String
+  totalMinor     Int
+  currency       String         @default("AED")
+  /// equal | custom | shares
+  splitMode      String         @default("equal")
+  inviteCode     String         @unique
+  status         String         @default("open")
+  notes          String?
+  occurredAt     DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  members        SplitMember[]
+  settlements    SplitSettlement[]
+
+  @@index([organizationId, createdAt])
+  @@index([inviteCode])
+}
+
+model SplitMember {
+  id             String       @id @default(cuid())
+  splitId        String
+  split          ExpenseSplit @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  displayName    String
+  email          String?
+  phone          String?
+  /// Amount this person owes (their share of the bill)
+  shareMinor     Int
+  /// Amount already settled toward their share
+  paidMinor      Int          @default(0)
+  /// payer = originally paid the bill; member = owes a share
+  role           String       @default("member")
+  status         String       @default("owing")
+  notifiedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([splitId])
+  @@index([email])
+}
+
+model SplitSettlement {
+  id          String       @id @default(cuid())
+  splitId     String
+  split       ExpenseSplit @relation(fields: [splitId], references: [id], onDelete: Cascade)
+  memberId    String
+  amountMinor Int
+  currency    String       @default("AED")
+  method      String       @default("mark")
+  notes       String?
+  paidAt      DateTime     @default(now())
+  createdAt   DateTime     @default(now())
+
+  @@index([splitId])
+  @@index([memberId])
 }
 
 /// Prevents duplicate upcoming/overdue emails & app alerts per day

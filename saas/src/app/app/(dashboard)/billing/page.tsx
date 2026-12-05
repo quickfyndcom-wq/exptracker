@@ -7,15 +7,28 @@ import { openRazorpayCheckout } from "@/lib/razorpay-checkout";
 import type { BillingCycle } from "@/lib/billing";
 
 type PricingRow = {
+  planCode: string;
+  planName: string;
   cycle: BillingCycle;
   label: string;
   amount: number;
   currency: string;
+  description?: string | null;
 };
 
 type StatusPayload = {
   razorpayReady: boolean;
   organizationStatus: string;
+  trialDays?: number;
+  plans?: Array<{
+    code: string;
+    name: string;
+    description: string | null;
+    priceMonthly: number;
+    currency: string;
+    trialDays: number;
+    isTrial: boolean;
+  }>;
   subscription: {
     status: string;
     billingCycle: string;
@@ -109,7 +122,7 @@ function BillingPageInner() {
     }
   }, [searchParams]);
 
-  async function pay(cycle: BillingCycle) {
+  async function pay(cycle: BillingCycle, planCode: string) {
     setPaying(cycle);
     setError(null);
     setMessage(null);
@@ -117,7 +130,7 @@ function BillingPageInner() {
       const res = await fetch("/api/billing/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cycle, planCode: "starter" }),
+        body: JSON.stringify({ cycle, planCode }),
       });
       const order = await res.json();
       if (!res.ok) throw new Error(order.error || "Could not start payment");
@@ -163,14 +176,15 @@ function BillingPageInner() {
   }
 
   const preferred = searchParams.get("cycle");
+  const preferredPlan = searchParams.get("plan");
 
   return (
     <ModuleScaffold
       title="Billing"
       subtitle={
         searchParams.get("expired") === "1"
-          ? "Trial ended — pay to continue with full dashboard and mobile access."
-          : "Full access during your 3-day trial. After that, pay with Razorpay to continue."
+          ? "Trial ended — you're on Free (limited). Upgrade to Starter, Pro, or Business for full access."
+          : "7-day full trial, then Free (limited) or subscribe · Starter · Pro · Business"
       }
     >
       {loading ? <p className="text-sm text-[var(--muted)]">Loading…</p> : null}
@@ -246,14 +260,42 @@ function BillingPageInner() {
             ) : null}
           </section>
 
+          {data.plans && data.plans.length > 0 ? (
+            <section className="rounded-xl border border-[var(--line)] bg-white p-5">
+              <h2 className="display text-xl mb-3">All plans</h2>
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {data.plans.map((p) => (
+                  <div
+                    key={p.code}
+                    className="rounded-lg border border-[var(--line)] p-4 text-sm"
+                  >
+                    <p className="font-extrabold">{p.name}</p>
+                    <p className="text-[var(--muted)] mt-1">
+                      {p.isTrial
+                        ? `${p.trialDays || data.trialDays || 7}-day full access`
+                        : p.priceMonthly <= 0
+                          ? "Forever · limited"
+                          : `${formatMoney(p.priceMonthly, p.currency)} / mo`}
+                    </p>
+                    <p className="mt-2 text-xs text-[var(--muted)]">
+                      {p.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           <section>
-            <h2 className="display text-xl mb-3">Choose a plan</h2>
+            <h2 className="display text-xl mb-3">Subscribe (paid)</h2>
             <div className="grid gap-4 md:grid-cols-3">
               {data.pricing.map((row) => {
-                const highlight = preferred === row.cycle;
+                const highlight =
+                  preferred === row.cycle &&
+                  (!preferredPlan || preferredPlan === row.planCode);
                 return (
                   <article
-                    key={row.cycle}
+                    key={`${row.planCode}-${row.cycle}`}
                     className={`rounded-xl border bg-white p-5 ${
                       highlight
                         ? "border-blue-400 shadow-md ring-2 ring-blue-100"
@@ -277,9 +319,11 @@ function BillingPageInner() {
                       type="button"
                       className="w-full rounded-lg bg-[#2563eb] px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                       disabled={!data.razorpayReady || paying !== null}
-                      onClick={() => void pay(row.cycle)}
+                      onClick={() => void pay(row.cycle, row.planCode)}
                     >
-                      {paying === row.cycle ? "Opening Checkout…" : "Pay with Razorpay"}
+                      {paying === row.cycle
+                        ? "Opening Checkout…"
+                        : `Pay ${row.planName}`}
                     </button>
                   </article>
                 );

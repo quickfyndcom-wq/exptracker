@@ -370,4 +370,18 @@ class LoanRepository {
     );
     return txId;
   }
+
+  /// Soft-delete (archive) — removes loan from the list in one step.
+  Future<void> deleteLoan(String loanId) async {
+    final now = DateTime.now().toUtc();
+    final n = await (_db.update(_db.loans)..where((t) => t.id.equals(loanId)))
+        .write(
+      LoansCompanion(
+        archivedAt: Value(now),
+        status: Value(LoanStatus.cancelled.name),
+        updatedAt: Value(now),
+      ),
+    );
+    if (n == 0) throw const ValidationFailure('Loan not found');
+  }
 }

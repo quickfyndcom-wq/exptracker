@@ -29,6 +29,7 @@ import '../features/reports/presentation/screens/reports_screen.dart';
 import '../features/salary/presentation/screens/salary_screen.dart';
 import '../features/savings/presentation/screens/savings_screen.dart';
 import '../features/settings/presentation/screens/more_screen.dart';
+import '../features/settings/presentation/screens/plans_screen.dart';
 import '../features/settings/presentation/screens/security_settings_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/transactions/presentation/screens/add_transaction_screen.dart';
@@ -167,6 +168,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (_, _) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.plans,
+        builder: (_, _) => const PlansScreen(),
       ),
       GoRoute(
         path: AppRoutes.security,

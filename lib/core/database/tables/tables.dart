@@ -374,11 +374,17 @@ class PersonalDebts extends Table {
   TextColumn get direction => text()(); // borrowed | lent
   TextColumn get counterpartyName => text()();
   IntColumn get originalAmountMinor => integer()();
+  /// Remaining principal (excludes unpaid interest).
   IntColumn get outstandingMinor => integer()();
+  /// Unpaid interest accrued on the current principal.
+  IntColumn get accruedInterestMinor =>
+      integer().withDefault(const Constant(0))();
   TextColumn get currency => text()();
   DateTimeColumn get startDate => dateTime()();
   DateTimeColumn get expectedSettlementDate => dateTime().nullable()();
+  /// Monthly % charged on remaining principal (e.g. "10" = 10%/month).
   TextColumn get interestRate => text().nullable()();
+  DateTimeColumn get lastInterestAccruedAt => dateTime().nullable()();
   TextColumn get notes => text().nullable()();
   TextColumn get linkedAccountId =>
       text().nullable().references(Accounts, #id)();
@@ -397,6 +403,10 @@ class DebtRepayments extends Table {
       text().references(PersonalDebts, #id, onDelete: KeyAction.cascade)();
   TextColumn get operationId => text().unique()();
   IntColumn get amountMinor => integer()();
+  IntColumn get principalAppliedMinor =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get interestAppliedMinor =>
+      integer().withDefault(const Constant(0))();
   TextColumn get currency => text()();
   TextColumn get accountId => text().references(Accounts, #id)();
   TextColumn get transactionId => text()();
@@ -635,6 +645,63 @@ class BalanceAdjustments extends Table {
   IntColumn get deltaMinor => integer()();
   TextColumn get reason => text()();
   TextColumn get transactionId => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Local bill splits (synced invite code from cloud when online).
+class ExpenseSplits extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  IntColumn get totalMinor => integer()();
+  TextColumn get currency => text()();
+  TextColumn get splitMode => text().withDefault(const Constant('equal'))();
+  TextColumn get inviteCode => text().unique()();
+  TextColumn get cloudId => text().nullable()();
+  TextColumn get status => text().withDefault(const Constant('open'))();
+  TextColumn get notes => text().nullable()();
+  TextColumn get createdByName => text().withDefault(const Constant('Me'))();
+  DateTimeColumn get occurredAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class SplitMembers extends Table {
+  TextColumn get id => text()();
+  TextColumn get splitId =>
+      text().references(ExpenseSplits, #id, onDelete: KeyAction.cascade)();
+  TextColumn get displayName => text()();
+  TextColumn get email => text().nullable()();
+  TextColumn get phone => text().nullable()();
+  IntColumn get shareMinor => integer()();
+  IntColumn get paidMinor => integer().withDefault(const Constant(0))();
+  TextColumn get role => text().withDefault(const Constant('member'))();
+  TextColumn get status => text().withDefault(const Constant('owing'))();
+  TextColumn get cloudId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class SplitSettlements extends Table {
+  TextColumn get id => text()();
+  TextColumn get splitId =>
+      text().references(ExpenseSplits, #id, onDelete: KeyAction.cascade)();
+  TextColumn get memberId =>
+      text().references(SplitMembers, #id, onDelete: KeyAction.cascade)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text()();
+  TextColumn get method => text().withDefault(const Constant('mark'))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get paidAt => dateTime()();
   DateTimeColumn get createdAt => dateTime()();
 
   @override

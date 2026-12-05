@@ -307,3 +307,29 @@ export async function sendPasswordResetEmail(input: {
     text: `Reset your FinTrack password: ${input.resetUrl}`,
   });
 }
+
+export async function sendSplitInviteEmail(input: {
+  to: string;
+  memberName: string;
+  hostName: string;
+  title: string;
+  shareLabel: string;
+  inviteUrl: string;
+  downloadUrl?: string;
+}) {
+  const download =
+    input.downloadUrl || `${appUrl()}/downloads/fintrack.apk`;
+  return sendEmail({
+    to: input.to,
+    subject: `${input.hostName} split “${input.title}” with you on FinTrack`,
+    title: "You’re on a split bill",
+    htmlBody: `
+      <p>Hi ${input.memberName},</p>
+      <p><strong>${input.hostName}</strong> added you to <strong>${input.title}</strong>.</p>
+      <p>Your share: <strong>${input.shareLabel}</strong></p>
+      <p style="margin-top:20px;"><a href="${input.inviteUrl}" style="display:inline-block;background:#7C6CF0;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700;">View split &amp; settle</a></p>
+      <p style="margin-top:14px;font-size:13px;">New to FinTrack? <a href="${download}">Download the Android app</a> to track money with friends.</p>
+    `,
+    text: `${input.hostName} split "${input.title}" with you. Your share: ${input.shareLabel}. Open: ${input.inviteUrl}`,
+  });
+}

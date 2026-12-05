@@ -129,7 +129,7 @@ const STEPS = [
   {
     n: "01",
     title: "Create your account",
-    detail: "Org name, email, password. Instant 3-day trial.",
+    detail: "Org name, email, password. Instant 7-day trial.",
     tone: "mint",
   },
   {
@@ -147,7 +147,7 @@ const STEPS = [
   {
     n: "04",
     title: "Continue after trial",
-    detail: "Day 4 onward: Starter at AED 29 / month.",
+    detail: "Day 8 onward: Free (limited) or Starter / Pro / Business.",
     tone: "coral",
   },
 ];
@@ -267,12 +267,12 @@ export function LandingPage() {
               </p>
               <p className="lp-lead">
                 Multi-wallet finance for real life. Start a{" "}
-                <strong>3-day free trial</strong>, then{" "}
+                <strong>7-day free trial</strong>, then{" "}
                 <strong>AED 29 / month</strong>.
               </p>
               <div className="lp-hero-actions">
                 <a href="#trial" className="lp-btn lp-btn-light">
-                  Start 3-day trial
+                  Start 7-day trial
                 </a>
                 <a href="#download" className="lp-btn lp-btn-outline">
                   <IconDownload size={16} /> Download the app
@@ -330,7 +330,7 @@ export function LandingPage() {
 
         <section className="lp-wrap lp-stats">
           <Reveal className="lp-stat-card c-teal">
-            <strong>3 days</strong>
+            <strong>7 days</strong>
             <span>Free trial</span>
           </Reveal>
           <Reveal className="lp-stat-card c-blue" delay={60}>
@@ -515,82 +515,93 @@ export function LandingPage() {
         <section id="pricing" className="lp-wrap lp-section">
           <Reveal className="lp-section-head">
             <p className="lp-kicker">Pricing</p>
-            <h2>Simple AED pricing</h2>
+            <h2>Free forever · 7-day full trial · 3 paid plans</h2>
             <p>
-              Start free for 3 days. Then AED 29 / month — or save with yearly billing.
+              Limited Free always available. New accounts get 7 days of full
+              features, then stay on Free or upgrade to Starter, Pro, or Business.
             </p>
           </Reveal>
           <div className="lp-prices">
             <Reveal as="article" className="lp-price">
+              <p className="lp-price-label">Free</p>
+              <h3>
+                <em>0</em> AED
+              </h3>
+              <p className="lp-price-note">Forever · limited</p>
+              <ul>
+                <li>Up to 3 wallets</li>
+                <li>Expenses, income, cash</li>
+                <li>1 budget · 1 savings goal</li>
+                <li>No AI / remittance / debt hub</li>
+              </ul>
+              <a href="#trial" className="lp-btn lp-btn-ghost">
+                Start with trial
+              </a>
+            </Reveal>
+            <Reveal as="article" className="lp-price" delay={40}>
               <p className="lp-price-label">Trial</p>
               <h3>
                 <em>0</em> AED
               </h3>
-              <p className="lp-price-note">3 days · full access</p>
+              <p className="lp-price-note">7 days · full access</p>
               <ul>
-                <li>Web dashboard</li>
-                <li>Mobile license key</li>
-                <li>All finance modules</li>
+                <li>All modules unlocked</li>
+                <li>AI · splits · remittances</li>
+                <li>Web + mobile license</li>
                 <li>No card required</li>
               </ul>
               <a href="#trial" className="lp-btn lp-btn-ghost">
-                Start free trial
+                Start 7-day trial
               </a>
             </Reveal>
-            <Reveal as="article" className="lp-price" delay={60}>
-              <p className="lp-price-label">Monthly</p>
+            <Reveal as="article" className="lp-price" delay={80}>
+              <p className="lp-price-label">Starter</p>
               <h3>
                 <em>29</em> AED / mo
               </h3>
-              <p className="lp-price-note">Billed monthly · cancel anytime</p>
+              <p className="lp-price-note">Personal finance · yearly from 313.20</p>
               <ul>
-                <li>Everything in trial</li>
-                <li>1 organization admin</li>
+                <li>Unlimited wallets</li>
+                <li>Loans, cards, bills</li>
+                <li>Reports &amp; cloud sync</li>
                 <li>Up to 2 devices</li>
-                <li>Reports & CSV export</li>
               </ul>
-              <a href="/checkout?cycle=monthly" className="lp-btn lp-btn-ghost">
-                Pay monthly
+              <a href="/checkout?cycle=monthly&plan=starter" className="lp-btn lp-btn-ghost">
+                Choose Starter
               </a>
             </Reveal>
             <Reveal as="article" className="lp-price hot" delay={120}>
-              <p className="lp-price-badge">Save 10%</p>
-              <p className="lp-price-label">Yearly</p>
+              <p className="lp-price-badge">Popular</p>
+              <p className="lp-price-label">Pro</p>
               <h3>
-                <em>313.20</em> AED / yr
+                <em>49</em> AED / mo
               </h3>
-              <p className="lp-price-was">
-                Was <s>AED 348</s> · AED 26.10 / mo
-              </p>
-              <p className="lp-price-note">Pay once a year · 10% off</p>
+              <p className="lp-price-note">AI + remittances + splits</p>
               <ul>
-                <li>Everything in monthly</li>
-                <li>Save AED 35 vs monthly</li>
-                <li>1 organization admin</li>
-                <li>Up to 2 devices</li>
+                <li>Everything in Starter</li>
+                <li>AI autofill &amp; FX tips</li>
+                <li>Family remittances &amp; splits</li>
+                <li>Debt hub · planner</li>
               </ul>
-              <a href="/checkout?cycle=yearly" className="lp-btn lp-btn-primary">
-                Pay yearly
+              <a href="/checkout?cycle=monthly&plan=pro" className="lp-btn lp-btn-primary">
+                Choose Pro
               </a>
             </Reveal>
-            <Reveal as="article" className="lp-price best" delay={180}>
-              <p className="lp-price-badge alt">Save 25%</p>
-              <p className="lp-price-label">2 years</p>
+            <Reveal as="article" className="lp-price best" delay={160}>
+              <p className="lp-price-badge alt">Teams</p>
+              <p className="lp-price-label">Business</p>
               <h3>
-                <em>522</em> AED / 2 yr
+                <em>99</em> AED / mo
               </h3>
-              <p className="lp-price-was">
-                Was <s>AED 696</s> · ~AED 21.75 / mo
-              </p>
-              <p className="lp-price-note">Best value · 25% off</p>
+              <p className="lp-price-note">Multi-user · up to 25 seats</p>
               <ul>
-                <li>Everything in yearly</li>
-                <li>Save AED 174 vs monthly</li>
-                <li>1 organization admin</li>
-                <li>Up to 2 devices</li>
+                <li>Everything in Pro</li>
+                <li>Multi-user org access</li>
+                <li>Up to 50 devices</li>
+                <li>Priority support</li>
               </ul>
-              <a href="/checkout?cycle=two_year" className="lp-btn lp-btn-primary">
-                Pay 2 years
+              <a href="/checkout?cycle=monthly&plan=business" className="lp-btn lp-btn-primary">
+                Choose Business
               </a>
             </Reveal>
           </div>
@@ -600,10 +611,11 @@ export function LandingPage() {
           <Reveal className="lp-trial">
             <div>
               <p className="lp-kicker light">Get started</p>
-              <h2>Create your account · 3-day trial</h2>
+              <h2>Create your account · 7-day trial</h2>
               <p>
-                No card required. After 3 days continue on Starter at{" "}
-                <strong>AED 29 / month</strong>.
+                No card required. Full features for 7 days, then Free (limited)
+                or upgrade — Starter <strong>AED 29</strong>, Pro{" "}
+                <strong>AED 49</strong>, Business <strong>AED 99</strong> / month.
               </p>
               <ul className="lp-checks light">
                 <li>
@@ -672,7 +684,7 @@ export function LandingPage() {
                 </select>
               </label>
               <button type="submit" className="lp-btn lp-btn-primary" disabled={saving}>
-                {saving ? "Creating…" : "Start 3-day trial"}
+                {saving ? "Creating…" : "Start 7-day trial"}
               </button>
               <p className="lp-form-note">
                 Already registered? <Link href="/app/login">Sign in</Link>
@@ -687,7 +699,7 @@ export function LandingPage() {
           <span className="lp-logo" aria-label="FinTrack">
             <BrandLogo />
           </span>
-          <span>3-day trial · then AED 29 / month</span>
+          <span>7-day full trial · then Free or Starter / Pro / Business</span>
           <a href="#download">Download the app</a>
           <Link href="/privacy">Privacy Policy</Link>
           <Link href="/login">Admin</Link>

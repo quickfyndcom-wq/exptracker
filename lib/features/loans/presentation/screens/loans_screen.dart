@@ -57,9 +57,21 @@ class LoansScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l.name,
-                      style: Theme.of(context).textTheme.titleMedium,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l.name,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete loan',
+                          onPressed: () => _deleteLoan(context, ref, l),
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          color: Colors.red.shade600,
+                        ),
+                      ],
                     ),
                     Text('${l.lender} · ${l.currency} · ${l.status}'),
                     const SizedBox(height: 8),
@@ -81,6 +93,20 @@ class LoansScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  Future<void> _deleteLoan(
+    BuildContext context,
+    WidgetRef ref,
+    Loan l,
+  ) async {
+    final ok = await confirmDelete(
+      context,
+      title: 'Delete loan?',
+      message: 'Remove ${l.name} from your list?',
+    );
+    if (!ok) return;
+    await ref.read(loanRepositoryProvider).deleteLoan(l.id);
   }
 
   Future<void> _openInstallments(
@@ -120,7 +146,24 @@ class LoansScreen extends ConsumerWidget {
                     'Paid EMIs are crossed out. Overdue stays open until you pay — balance updates on pay.',
                     style: TextStyle(fontSize: 12, color: Colors.black54),
                   ),
-                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        await _deleteLoan(context, ref, l);
+                      },
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: Colors.red.shade600,
+                      ),
+                      label: Text(
+                        'Delete loan',
+                        style: TextStyle(color: Colors.red.shade600),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   ...installments.map((inst) {
                     final paid =
                         inst.status == PaymentOccurrenceStatus.paid.name;

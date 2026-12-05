@@ -646,18 +646,23 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-Future<bool> confirmDelete(BuildContext context, {String? title}) async {
+Future<bool> confirmDelete(
+  BuildContext context, {
+  String? title,
+  String? message,
+}) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title ?? 'Delete?'),
-      content: const Text('This action cannot be undone easily.'),
+      content: Text(message ?? 'Remove this item from your list?'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
           child: const Text('Cancel'),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.coral),
           onPressed: () => Navigator.pop(ctx, true),
           child: const Text('Delete'),
         ),

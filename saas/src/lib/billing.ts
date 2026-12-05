@@ -83,6 +83,10 @@ export function razorpayCharge(plan: Plan, cycle: BillingCycle) {
 }
 
 export async function getPayablePlan(code = "starter") {
+  const allowed = new Set(["starter", "pro", "business"]);
+  if (!allowed.has(code)) {
+    throw new Error(`Plan "${code}" is not payable`);
+  }
   const plan = await prisma.plan.findFirst({
     where: { code, isActive: true, isTrial: false },
   });

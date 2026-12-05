@@ -44,6 +44,9 @@ part 'app_database.g.dart';
     AuditLogs,
     BackupMetadata,
     BalanceAdjustments,
+    ExpenseSplits,
+    SplitMembers,
+    SplitSettlements,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -53,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +103,29 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.addColumn(accounts, accounts.nickname);
+      }
+      if (from < 4) {
+        await m.addColumn(
+          personalDebts,
+          personalDebts.accruedInterestMinor,
+        );
+        await m.addColumn(
+          personalDebts,
+          personalDebts.lastInterestAccruedAt,
+        );
+        await m.addColumn(
+          debtRepayments,
+          debtRepayments.principalAppliedMinor,
+        );
+        await m.addColumn(
+          debtRepayments,
+          debtRepayments.interestAppliedMinor,
+        );
+      }
+      if (from < 5) {
+        await m.createTable(expenseSplits);
+        await m.createTable(splitMembers);
+        await m.createTable(splitSettlements);
       }
     },
     beforeOpen: (details) async {

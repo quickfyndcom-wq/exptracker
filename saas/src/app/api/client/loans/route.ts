@@ -86,3 +86,25 @@ export async function POST(req: Request) {
     return clientCatch(e, "Failed to create loan");
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await requireClient(req);
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+    if (!id) return jsonError("Loan id required");
+
+    const loan = await prisma.loan.findFirst({
+      where: { id, organizationId: session.organizationId },
+    });
+    if (!loan) return jsonError("Loan not found", 404);
+
+    await prisma.$transaction(async (db) => {
+      await db.loanInstallment.deleteMany({ where: { loanId: id } });
+      await db.loan.delete({ where: { id } });
+    });
+    return jsonOk({ ok: true });
+  } catch (e) {
+    return clientCatch(e, "Failed to delete loan");
+  }
+}

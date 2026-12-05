@@ -14297,6 +14297,17 @@ class $PersonalDebtsTable extends PersonalDebts
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _accruedInterestMinorMeta =
+      const VerificationMeta('accruedInterestMinor');
+  @override
+  late final GeneratedColumn<int> accruedInterestMinor = GeneratedColumn<int>(
+    'accrued_interest_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _currencyMeta = const VerificationMeta(
     'currency',
   );
@@ -14341,6 +14352,17 @@ class $PersonalDebtsTable extends PersonalDebts
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _lastInterestAccruedAtMeta =
+      const VerificationMeta('lastInterestAccruedAt');
+  @override
+  late final GeneratedColumn<DateTime> lastInterestAccruedAt =
+      GeneratedColumn<DateTime>(
+        'last_interest_accrued_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -14413,10 +14435,12 @@ class $PersonalDebtsTable extends PersonalDebts
     counterpartyName,
     originalAmountMinor,
     outstandingMinor,
+    accruedInterestMinor,
     currency,
     startDate,
     expectedSettlementDate,
     interestRate,
+    lastInterestAccruedAt,
     notes,
     linkedAccountId,
     status,
@@ -14482,6 +14506,15 @@ class $PersonalDebtsTable extends PersonalDebts
     } else if (isInserting) {
       context.missing(_outstandingMinorMeta);
     }
+    if (data.containsKey('accrued_interest_minor')) {
+      context.handle(
+        _accruedInterestMinorMeta,
+        accruedInterestMinor.isAcceptableOrUnknown(
+          data['accrued_interest_minor']!,
+          _accruedInterestMinorMeta,
+        ),
+      );
+    }
     if (data.containsKey('currency')) {
       context.handle(
         _currencyMeta,
@@ -14513,6 +14546,15 @@ class $PersonalDebtsTable extends PersonalDebts
         interestRate.isAcceptableOrUnknown(
           data['interest_rate']!,
           _interestRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_interest_accrued_at')) {
+      context.handle(
+        _lastInterestAccruedAtMeta,
+        lastInterestAccruedAt.isAcceptableOrUnknown(
+          data['last_interest_accrued_at']!,
+          _lastInterestAccruedAtMeta,
         ),
       );
     }
@@ -14590,6 +14632,10 @@ class $PersonalDebtsTable extends PersonalDebts
         DriftSqlType.int,
         data['${effectivePrefix}outstanding_minor'],
       )!,
+      accruedInterestMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}accrued_interest_minor'],
+      )!,
       currency: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
@@ -14605,6 +14651,10 @@ class $PersonalDebtsTable extends PersonalDebts
       interestRate: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}interest_rate'],
+      ),
+      lastInterestAccruedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_interest_accrued_at'],
       ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -14644,11 +14694,19 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
   final String direction;
   final String counterpartyName;
   final int originalAmountMinor;
+
+  /// Remaining principal (excludes unpaid interest).
   final int outstandingMinor;
+
+  /// Unpaid interest accrued on the current principal.
+  final int accruedInterestMinor;
   final String currency;
   final DateTime startDate;
   final DateTime? expectedSettlementDate;
+
+  /// Monthly % charged on remaining principal (e.g. "10" = 10%/month).
   final String? interestRate;
+  final DateTime? lastInterestAccruedAt;
   final String? notes;
   final String? linkedAccountId;
   final String status;
@@ -14661,10 +14719,12 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
     required this.counterpartyName,
     required this.originalAmountMinor,
     required this.outstandingMinor,
+    required this.accruedInterestMinor,
     required this.currency,
     required this.startDate,
     this.expectedSettlementDate,
     this.interestRate,
+    this.lastInterestAccruedAt,
     this.notes,
     this.linkedAccountId,
     required this.status,
@@ -14680,6 +14740,7 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
     map['counterparty_name'] = Variable<String>(counterpartyName);
     map['original_amount_minor'] = Variable<int>(originalAmountMinor);
     map['outstanding_minor'] = Variable<int>(outstandingMinor);
+    map['accrued_interest_minor'] = Variable<int>(accruedInterestMinor);
     map['currency'] = Variable<String>(currency);
     map['start_date'] = Variable<DateTime>(startDate);
     if (!nullToAbsent || expectedSettlementDate != null) {
@@ -14689,6 +14750,11 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
     }
     if (!nullToAbsent || interestRate != null) {
       map['interest_rate'] = Variable<String>(interestRate);
+    }
+    if (!nullToAbsent || lastInterestAccruedAt != null) {
+      map['last_interest_accrued_at'] = Variable<DateTime>(
+        lastInterestAccruedAt,
+      );
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
@@ -14712,6 +14778,7 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
       counterpartyName: Value(counterpartyName),
       originalAmountMinor: Value(originalAmountMinor),
       outstandingMinor: Value(outstandingMinor),
+      accruedInterestMinor: Value(accruedInterestMinor),
       currency: Value(currency),
       startDate: Value(startDate),
       expectedSettlementDate: expectedSettlementDate == null && nullToAbsent
@@ -14720,6 +14787,9 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
       interestRate: interestRate == null && nullToAbsent
           ? const Value.absent()
           : Value(interestRate),
+      lastInterestAccruedAt: lastInterestAccruedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastInterestAccruedAt),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
@@ -14748,12 +14818,18 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
         json['originalAmountMinor'],
       ),
       outstandingMinor: serializer.fromJson<int>(json['outstandingMinor']),
+      accruedInterestMinor: serializer.fromJson<int>(
+        json['accruedInterestMinor'],
+      ),
       currency: serializer.fromJson<String>(json['currency']),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       expectedSettlementDate: serializer.fromJson<DateTime?>(
         json['expectedSettlementDate'],
       ),
       interestRate: serializer.fromJson<String?>(json['interestRate']),
+      lastInterestAccruedAt: serializer.fromJson<DateTime?>(
+        json['lastInterestAccruedAt'],
+      ),
       notes: serializer.fromJson<String?>(json['notes']),
       linkedAccountId: serializer.fromJson<String?>(json['linkedAccountId']),
       status: serializer.fromJson<String>(json['status']),
@@ -14771,12 +14847,16 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
       'counterpartyName': serializer.toJson<String>(counterpartyName),
       'originalAmountMinor': serializer.toJson<int>(originalAmountMinor),
       'outstandingMinor': serializer.toJson<int>(outstandingMinor),
+      'accruedInterestMinor': serializer.toJson<int>(accruedInterestMinor),
       'currency': serializer.toJson<String>(currency),
       'startDate': serializer.toJson<DateTime>(startDate),
       'expectedSettlementDate': serializer.toJson<DateTime?>(
         expectedSettlementDate,
       ),
       'interestRate': serializer.toJson<String?>(interestRate),
+      'lastInterestAccruedAt': serializer.toJson<DateTime?>(
+        lastInterestAccruedAt,
+      ),
       'notes': serializer.toJson<String?>(notes),
       'linkedAccountId': serializer.toJson<String?>(linkedAccountId),
       'status': serializer.toJson<String>(status),
@@ -14792,10 +14872,12 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
     String? counterpartyName,
     int? originalAmountMinor,
     int? outstandingMinor,
+    int? accruedInterestMinor,
     String? currency,
     DateTime? startDate,
     Value<DateTime?> expectedSettlementDate = const Value.absent(),
     Value<String?> interestRate = const Value.absent(),
+    Value<DateTime?> lastInterestAccruedAt = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     Value<String?> linkedAccountId = const Value.absent(),
     String? status,
@@ -14808,12 +14890,16 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
     counterpartyName: counterpartyName ?? this.counterpartyName,
     originalAmountMinor: originalAmountMinor ?? this.originalAmountMinor,
     outstandingMinor: outstandingMinor ?? this.outstandingMinor,
+    accruedInterestMinor: accruedInterestMinor ?? this.accruedInterestMinor,
     currency: currency ?? this.currency,
     startDate: startDate ?? this.startDate,
     expectedSettlementDate: expectedSettlementDate.present
         ? expectedSettlementDate.value
         : this.expectedSettlementDate,
     interestRate: interestRate.present ? interestRate.value : this.interestRate,
+    lastInterestAccruedAt: lastInterestAccruedAt.present
+        ? lastInterestAccruedAt.value
+        : this.lastInterestAccruedAt,
     notes: notes.present ? notes.value : this.notes,
     linkedAccountId: linkedAccountId.present
         ? linkedAccountId.value
@@ -14836,6 +14922,9 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
       outstandingMinor: data.outstandingMinor.present
           ? data.outstandingMinor.value
           : this.outstandingMinor,
+      accruedInterestMinor: data.accruedInterestMinor.present
+          ? data.accruedInterestMinor.value
+          : this.accruedInterestMinor,
       currency: data.currency.present ? data.currency.value : this.currency,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       expectedSettlementDate: data.expectedSettlementDate.present
@@ -14844,6 +14933,9 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
       interestRate: data.interestRate.present
           ? data.interestRate.value
           : this.interestRate,
+      lastInterestAccruedAt: data.lastInterestAccruedAt.present
+          ? data.lastInterestAccruedAt.value
+          : this.lastInterestAccruedAt,
       notes: data.notes.present ? data.notes.value : this.notes,
       linkedAccountId: data.linkedAccountId.present
           ? data.linkedAccountId.value
@@ -14865,10 +14957,12 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
           ..write('counterpartyName: $counterpartyName, ')
           ..write('originalAmountMinor: $originalAmountMinor, ')
           ..write('outstandingMinor: $outstandingMinor, ')
+          ..write('accruedInterestMinor: $accruedInterestMinor, ')
           ..write('currency: $currency, ')
           ..write('startDate: $startDate, ')
           ..write('expectedSettlementDate: $expectedSettlementDate, ')
           ..write('interestRate: $interestRate, ')
+          ..write('lastInterestAccruedAt: $lastInterestAccruedAt, ')
           ..write('notes: $notes, ')
           ..write('linkedAccountId: $linkedAccountId, ')
           ..write('status: $status, ')
@@ -14886,10 +14980,12 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
     counterpartyName,
     originalAmountMinor,
     outstandingMinor,
+    accruedInterestMinor,
     currency,
     startDate,
     expectedSettlementDate,
     interestRate,
+    lastInterestAccruedAt,
     notes,
     linkedAccountId,
     status,
@@ -14906,10 +15002,12 @@ class PersonalDebt extends DataClass implements Insertable<PersonalDebt> {
           other.counterpartyName == this.counterpartyName &&
           other.originalAmountMinor == this.originalAmountMinor &&
           other.outstandingMinor == this.outstandingMinor &&
+          other.accruedInterestMinor == this.accruedInterestMinor &&
           other.currency == this.currency &&
           other.startDate == this.startDate &&
           other.expectedSettlementDate == this.expectedSettlementDate &&
           other.interestRate == this.interestRate &&
+          other.lastInterestAccruedAt == this.lastInterestAccruedAt &&
           other.notes == this.notes &&
           other.linkedAccountId == this.linkedAccountId &&
           other.status == this.status &&
@@ -14924,10 +15022,12 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
   final Value<String> counterpartyName;
   final Value<int> originalAmountMinor;
   final Value<int> outstandingMinor;
+  final Value<int> accruedInterestMinor;
   final Value<String> currency;
   final Value<DateTime> startDate;
   final Value<DateTime?> expectedSettlementDate;
   final Value<String?> interestRate;
+  final Value<DateTime?> lastInterestAccruedAt;
   final Value<String?> notes;
   final Value<String?> linkedAccountId;
   final Value<String> status;
@@ -14941,10 +15041,12 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
     this.counterpartyName = const Value.absent(),
     this.originalAmountMinor = const Value.absent(),
     this.outstandingMinor = const Value.absent(),
+    this.accruedInterestMinor = const Value.absent(),
     this.currency = const Value.absent(),
     this.startDate = const Value.absent(),
     this.expectedSettlementDate = const Value.absent(),
     this.interestRate = const Value.absent(),
+    this.lastInterestAccruedAt = const Value.absent(),
     this.notes = const Value.absent(),
     this.linkedAccountId = const Value.absent(),
     this.status = const Value.absent(),
@@ -14959,10 +15061,12 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
     required String counterpartyName,
     required int originalAmountMinor,
     required int outstandingMinor,
+    this.accruedInterestMinor = const Value.absent(),
     required String currency,
     required DateTime startDate,
     this.expectedSettlementDate = const Value.absent(),
     this.interestRate = const Value.absent(),
+    this.lastInterestAccruedAt = const Value.absent(),
     this.notes = const Value.absent(),
     this.linkedAccountId = const Value.absent(),
     required String status,
@@ -14986,10 +15090,12 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
     Expression<String>? counterpartyName,
     Expression<int>? originalAmountMinor,
     Expression<int>? outstandingMinor,
+    Expression<int>? accruedInterestMinor,
     Expression<String>? currency,
     Expression<DateTime>? startDate,
     Expression<DateTime>? expectedSettlementDate,
     Expression<String>? interestRate,
+    Expression<DateTime>? lastInterestAccruedAt,
     Expression<String>? notes,
     Expression<String>? linkedAccountId,
     Expression<String>? status,
@@ -15005,11 +15111,15 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
       if (originalAmountMinor != null)
         'original_amount_minor': originalAmountMinor,
       if (outstandingMinor != null) 'outstanding_minor': outstandingMinor,
+      if (accruedInterestMinor != null)
+        'accrued_interest_minor': accruedInterestMinor,
       if (currency != null) 'currency': currency,
       if (startDate != null) 'start_date': startDate,
       if (expectedSettlementDate != null)
         'expected_settlement_date': expectedSettlementDate,
       if (interestRate != null) 'interest_rate': interestRate,
+      if (lastInterestAccruedAt != null)
+        'last_interest_accrued_at': lastInterestAccruedAt,
       if (notes != null) 'notes': notes,
       if (linkedAccountId != null) 'linked_account_id': linkedAccountId,
       if (status != null) 'status': status,
@@ -15026,10 +15136,12 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
     Value<String>? counterpartyName,
     Value<int>? originalAmountMinor,
     Value<int>? outstandingMinor,
+    Value<int>? accruedInterestMinor,
     Value<String>? currency,
     Value<DateTime>? startDate,
     Value<DateTime?>? expectedSettlementDate,
     Value<String?>? interestRate,
+    Value<DateTime?>? lastInterestAccruedAt,
     Value<String?>? notes,
     Value<String?>? linkedAccountId,
     Value<String>? status,
@@ -15044,11 +15156,14 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
       counterpartyName: counterpartyName ?? this.counterpartyName,
       originalAmountMinor: originalAmountMinor ?? this.originalAmountMinor,
       outstandingMinor: outstandingMinor ?? this.outstandingMinor,
+      accruedInterestMinor: accruedInterestMinor ?? this.accruedInterestMinor,
       currency: currency ?? this.currency,
       startDate: startDate ?? this.startDate,
       expectedSettlementDate:
           expectedSettlementDate ?? this.expectedSettlementDate,
       interestRate: interestRate ?? this.interestRate,
+      lastInterestAccruedAt:
+          lastInterestAccruedAt ?? this.lastInterestAccruedAt,
       notes: notes ?? this.notes,
       linkedAccountId: linkedAccountId ?? this.linkedAccountId,
       status: status ?? this.status,
@@ -15077,6 +15192,9 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
     if (outstandingMinor.present) {
       map['outstanding_minor'] = Variable<int>(outstandingMinor.value);
     }
+    if (accruedInterestMinor.present) {
+      map['accrued_interest_minor'] = Variable<int>(accruedInterestMinor.value);
+    }
     if (currency.present) {
       map['currency'] = Variable<String>(currency.value);
     }
@@ -15090,6 +15208,11 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
     }
     if (interestRate.present) {
       map['interest_rate'] = Variable<String>(interestRate.value);
+    }
+    if (lastInterestAccruedAt.present) {
+      map['last_interest_accrued_at'] = Variable<DateTime>(
+        lastInterestAccruedAt.value,
+      );
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -15123,10 +15246,12 @@ class PersonalDebtsCompanion extends UpdateCompanion<PersonalDebt> {
           ..write('counterpartyName: $counterpartyName, ')
           ..write('originalAmountMinor: $originalAmountMinor, ')
           ..write('outstandingMinor: $outstandingMinor, ')
+          ..write('accruedInterestMinor: $accruedInterestMinor, ')
           ..write('currency: $currency, ')
           ..write('startDate: $startDate, ')
           ..write('expectedSettlementDate: $expectedSettlementDate, ')
           ..write('interestRate: $interestRate, ')
+          ..write('lastInterestAccruedAt: $lastInterestAccruedAt, ')
           ..write('notes: $notes, ')
           ..write('linkedAccountId: $linkedAccountId, ')
           ..write('status: $status, ')
@@ -15188,6 +15313,28 @@ class $DebtRepaymentsTable extends DebtRepayments
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _principalAppliedMinorMeta =
+      const VerificationMeta('principalAppliedMinor');
+  @override
+  late final GeneratedColumn<int> principalAppliedMinor = GeneratedColumn<int>(
+    'principal_applied_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _interestAppliedMinorMeta =
+      const VerificationMeta('interestAppliedMinor');
+  @override
+  late final GeneratedColumn<int> interestAppliedMinor = GeneratedColumn<int>(
+    'interest_applied_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _currencyMeta = const VerificationMeta(
     'currency',
@@ -15260,6 +15407,8 @@ class $DebtRepaymentsTable extends DebtRepayments
     debtId,
     operationId,
     amountMinor,
+    principalAppliedMinor,
+    interestAppliedMinor,
     currency,
     accountId,
     transactionId,
@@ -15313,6 +15462,24 @@ class $DebtRepaymentsTable extends DebtRepayments
       );
     } else if (isInserting) {
       context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('principal_applied_minor')) {
+      context.handle(
+        _principalAppliedMinorMeta,
+        principalAppliedMinor.isAcceptableOrUnknown(
+          data['principal_applied_minor']!,
+          _principalAppliedMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interest_applied_minor')) {
+      context.handle(
+        _interestAppliedMinorMeta,
+        interestAppliedMinor.isAcceptableOrUnknown(
+          data['interest_applied_minor']!,
+          _interestAppliedMinorMeta,
+        ),
+      );
     }
     if (data.containsKey('currency')) {
       context.handle(
@@ -15388,6 +15555,14 @@ class $DebtRepaymentsTable extends DebtRepayments
         DriftSqlType.int,
         data['${effectivePrefix}amount_minor'],
       )!,
+      principalAppliedMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}principal_applied_minor'],
+      )!,
+      interestAppliedMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interest_applied_minor'],
+      )!,
       currency: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
@@ -15426,6 +15601,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
   final String debtId;
   final String operationId;
   final int amountMinor;
+  final int principalAppliedMinor;
+  final int interestAppliedMinor;
   final String currency;
   final String accountId;
   final String transactionId;
@@ -15437,6 +15614,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
     required this.debtId,
     required this.operationId,
     required this.amountMinor,
+    required this.principalAppliedMinor,
+    required this.interestAppliedMinor,
     required this.currency,
     required this.accountId,
     required this.transactionId,
@@ -15451,6 +15630,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
     map['debt_id'] = Variable<String>(debtId);
     map['operation_id'] = Variable<String>(operationId);
     map['amount_minor'] = Variable<int>(amountMinor);
+    map['principal_applied_minor'] = Variable<int>(principalAppliedMinor);
+    map['interest_applied_minor'] = Variable<int>(interestAppliedMinor);
     map['currency'] = Variable<String>(currency);
     map['account_id'] = Variable<String>(accountId);
     map['transaction_id'] = Variable<String>(transactionId);
@@ -15468,6 +15649,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
       debtId: Value(debtId),
       operationId: Value(operationId),
       amountMinor: Value(amountMinor),
+      principalAppliedMinor: Value(principalAppliedMinor),
+      interestAppliedMinor: Value(interestAppliedMinor),
       currency: Value(currency),
       accountId: Value(accountId),
       transactionId: Value(transactionId),
@@ -15489,6 +15672,12 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
       debtId: serializer.fromJson<String>(json['debtId']),
       operationId: serializer.fromJson<String>(json['operationId']),
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      principalAppliedMinor: serializer.fromJson<int>(
+        json['principalAppliedMinor'],
+      ),
+      interestAppliedMinor: serializer.fromJson<int>(
+        json['interestAppliedMinor'],
+      ),
       currency: serializer.fromJson<String>(json['currency']),
       accountId: serializer.fromJson<String>(json['accountId']),
       transactionId: serializer.fromJson<String>(json['transactionId']),
@@ -15505,6 +15694,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
       'debtId': serializer.toJson<String>(debtId),
       'operationId': serializer.toJson<String>(operationId),
       'amountMinor': serializer.toJson<int>(amountMinor),
+      'principalAppliedMinor': serializer.toJson<int>(principalAppliedMinor),
+      'interestAppliedMinor': serializer.toJson<int>(interestAppliedMinor),
       'currency': serializer.toJson<String>(currency),
       'accountId': serializer.toJson<String>(accountId),
       'transactionId': serializer.toJson<String>(transactionId),
@@ -15519,6 +15710,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
     String? debtId,
     String? operationId,
     int? amountMinor,
+    int? principalAppliedMinor,
+    int? interestAppliedMinor,
     String? currency,
     String? accountId,
     String? transactionId,
@@ -15530,6 +15723,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
     debtId: debtId ?? this.debtId,
     operationId: operationId ?? this.operationId,
     amountMinor: amountMinor ?? this.amountMinor,
+    principalAppliedMinor: principalAppliedMinor ?? this.principalAppliedMinor,
+    interestAppliedMinor: interestAppliedMinor ?? this.interestAppliedMinor,
     currency: currency ?? this.currency,
     accountId: accountId ?? this.accountId,
     transactionId: transactionId ?? this.transactionId,
@@ -15547,6 +15742,12 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
       amountMinor: data.amountMinor.present
           ? data.amountMinor.value
           : this.amountMinor,
+      principalAppliedMinor: data.principalAppliedMinor.present
+          ? data.principalAppliedMinor.value
+          : this.principalAppliedMinor,
+      interestAppliedMinor: data.interestAppliedMinor.present
+          ? data.interestAppliedMinor.value
+          : this.interestAppliedMinor,
       currency: data.currency.present ? data.currency.value : this.currency,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
       transactionId: data.transactionId.present
@@ -15565,6 +15766,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
           ..write('debtId: $debtId, ')
           ..write('operationId: $operationId, ')
           ..write('amountMinor: $amountMinor, ')
+          ..write('principalAppliedMinor: $principalAppliedMinor, ')
+          ..write('interestAppliedMinor: $interestAppliedMinor, ')
           ..write('currency: $currency, ')
           ..write('accountId: $accountId, ')
           ..write('transactionId: $transactionId, ')
@@ -15581,6 +15784,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
     debtId,
     operationId,
     amountMinor,
+    principalAppliedMinor,
+    interestAppliedMinor,
     currency,
     accountId,
     transactionId,
@@ -15596,6 +15801,8 @@ class DebtRepayment extends DataClass implements Insertable<DebtRepayment> {
           other.debtId == this.debtId &&
           other.operationId == this.operationId &&
           other.amountMinor == this.amountMinor &&
+          other.principalAppliedMinor == this.principalAppliedMinor &&
+          other.interestAppliedMinor == this.interestAppliedMinor &&
           other.currency == this.currency &&
           other.accountId == this.accountId &&
           other.transactionId == this.transactionId &&
@@ -15609,6 +15816,8 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
   final Value<String> debtId;
   final Value<String> operationId;
   final Value<int> amountMinor;
+  final Value<int> principalAppliedMinor;
+  final Value<int> interestAppliedMinor;
   final Value<String> currency;
   final Value<String> accountId;
   final Value<String> transactionId;
@@ -15621,6 +15830,8 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
     this.debtId = const Value.absent(),
     this.operationId = const Value.absent(),
     this.amountMinor = const Value.absent(),
+    this.principalAppliedMinor = const Value.absent(),
+    this.interestAppliedMinor = const Value.absent(),
     this.currency = const Value.absent(),
     this.accountId = const Value.absent(),
     this.transactionId = const Value.absent(),
@@ -15634,6 +15845,8 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
     required String debtId,
     required String operationId,
     required int amountMinor,
+    this.principalAppliedMinor = const Value.absent(),
+    this.interestAppliedMinor = const Value.absent(),
     required String currency,
     required String accountId,
     required String transactionId,
@@ -15655,6 +15868,8 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
     Expression<String>? debtId,
     Expression<String>? operationId,
     Expression<int>? amountMinor,
+    Expression<int>? principalAppliedMinor,
+    Expression<int>? interestAppliedMinor,
     Expression<String>? currency,
     Expression<String>? accountId,
     Expression<String>? transactionId,
@@ -15668,6 +15883,10 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
       if (debtId != null) 'debt_id': debtId,
       if (operationId != null) 'operation_id': operationId,
       if (amountMinor != null) 'amount_minor': amountMinor,
+      if (principalAppliedMinor != null)
+        'principal_applied_minor': principalAppliedMinor,
+      if (interestAppliedMinor != null)
+        'interest_applied_minor': interestAppliedMinor,
       if (currency != null) 'currency': currency,
       if (accountId != null) 'account_id': accountId,
       if (transactionId != null) 'transaction_id': transactionId,
@@ -15683,6 +15902,8 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
     Value<String>? debtId,
     Value<String>? operationId,
     Value<int>? amountMinor,
+    Value<int>? principalAppliedMinor,
+    Value<int>? interestAppliedMinor,
     Value<String>? currency,
     Value<String>? accountId,
     Value<String>? transactionId,
@@ -15696,6 +15917,9 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
       debtId: debtId ?? this.debtId,
       operationId: operationId ?? this.operationId,
       amountMinor: amountMinor ?? this.amountMinor,
+      principalAppliedMinor:
+          principalAppliedMinor ?? this.principalAppliedMinor,
+      interestAppliedMinor: interestAppliedMinor ?? this.interestAppliedMinor,
       currency: currency ?? this.currency,
       accountId: accountId ?? this.accountId,
       transactionId: transactionId ?? this.transactionId,
@@ -15720,6 +15944,14 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
     }
     if (amountMinor.present) {
       map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (principalAppliedMinor.present) {
+      map['principal_applied_minor'] = Variable<int>(
+        principalAppliedMinor.value,
+      );
+    }
+    if (interestAppliedMinor.present) {
+      map['interest_applied_minor'] = Variable<int>(interestAppliedMinor.value);
     }
     if (currency.present) {
       map['currency'] = Variable<String>(currency.value);
@@ -15752,6 +15984,8 @@ class DebtRepaymentsCompanion extends UpdateCompanion<DebtRepayment> {
           ..write('debtId: $debtId, ')
           ..write('operationId: $operationId, ')
           ..write('amountMinor: $amountMinor, ')
+          ..write('principalAppliedMinor: $principalAppliedMinor, ')
+          ..write('interestAppliedMinor: $interestAppliedMinor, ')
           ..write('currency: $currency, ')
           ..write('accountId: $accountId, ')
           ..write('transactionId: $transactionId, ')
@@ -35734,10 +35968,12 @@ typedef $$PersonalDebtsTableCreateCompanionBuilder =
       required String counterpartyName,
       required int originalAmountMinor,
       required int outstandingMinor,
+      Value<int> accruedInterestMinor,
       required String currency,
       required DateTime startDate,
       Value<DateTime?> expectedSettlementDate,
       Value<String?> interestRate,
+      Value<DateTime?> lastInterestAccruedAt,
       Value<String?> notes,
       Value<String?> linkedAccountId,
       required String status,
@@ -35753,10 +35989,12 @@ typedef $$PersonalDebtsTableUpdateCompanionBuilder =
       Value<String> counterpartyName,
       Value<int> originalAmountMinor,
       Value<int> outstandingMinor,
+      Value<int> accruedInterestMinor,
       Value<String> currency,
       Value<DateTime> startDate,
       Value<DateTime?> expectedSettlementDate,
       Value<String?> interestRate,
+      Value<DateTime?> lastInterestAccruedAt,
       Value<String?> notes,
       Value<String?> linkedAccountId,
       Value<String> status,
@@ -35844,6 +36082,11 @@ class $$PersonalDebtsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get accruedInterestMinor => $composableBuilder(
+    column: $table.accruedInterestMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get currency => $composableBuilder(
     column: $table.currency,
     builder: (column) => ColumnFilters(column),
@@ -35861,6 +36104,11 @@ class $$PersonalDebtsTableFilterComposer
 
   ColumnFilters<String> get interestRate => $composableBuilder(
     column: $table.interestRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastInterestAccruedAt => $composableBuilder(
+    column: $table.lastInterestAccruedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -35972,6 +36220,11 @@ class $$PersonalDebtsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get accruedInterestMinor => $composableBuilder(
+    column: $table.accruedInterestMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get currency => $composableBuilder(
     column: $table.currency,
     builder: (column) => ColumnOrderings(column),
@@ -35989,6 +36242,11 @@ class $$PersonalDebtsTableOrderingComposer
 
   ColumnOrderings<String> get interestRate => $composableBuilder(
     column: $table.interestRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastInterestAccruedAt => $composableBuilder(
+    column: $table.lastInterestAccruedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -36071,6 +36329,11 @@ class $$PersonalDebtsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get accruedInterestMinor => $composableBuilder(
+    column: $table.accruedInterestMinor,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get currency =>
       $composableBuilder(column: $table.currency, builder: (column) => column);
 
@@ -36084,6 +36347,11 @@ class $$PersonalDebtsTableAnnotationComposer
 
   GeneratedColumn<String> get interestRate => $composableBuilder(
     column: $table.interestRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastInterestAccruedAt => $composableBuilder(
+    column: $table.lastInterestAccruedAt,
     builder: (column) => column,
   );
 
@@ -36189,10 +36457,12 @@ class $$PersonalDebtsTableTableManager
                 Value<String> counterpartyName = const Value.absent(),
                 Value<int> originalAmountMinor = const Value.absent(),
                 Value<int> outstandingMinor = const Value.absent(),
+                Value<int> accruedInterestMinor = const Value.absent(),
                 Value<String> currency = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
                 Value<DateTime?> expectedSettlementDate = const Value.absent(),
                 Value<String?> interestRate = const Value.absent(),
+                Value<DateTime?> lastInterestAccruedAt = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> linkedAccountId = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -36206,10 +36476,12 @@ class $$PersonalDebtsTableTableManager
                 counterpartyName: counterpartyName,
                 originalAmountMinor: originalAmountMinor,
                 outstandingMinor: outstandingMinor,
+                accruedInterestMinor: accruedInterestMinor,
                 currency: currency,
                 startDate: startDate,
                 expectedSettlementDate: expectedSettlementDate,
                 interestRate: interestRate,
+                lastInterestAccruedAt: lastInterestAccruedAt,
                 notes: notes,
                 linkedAccountId: linkedAccountId,
                 status: status,
@@ -36225,10 +36497,12 @@ class $$PersonalDebtsTableTableManager
                 required String counterpartyName,
                 required int originalAmountMinor,
                 required int outstandingMinor,
+                Value<int> accruedInterestMinor = const Value.absent(),
                 required String currency,
                 required DateTime startDate,
                 Value<DateTime?> expectedSettlementDate = const Value.absent(),
                 Value<String?> interestRate = const Value.absent(),
+                Value<DateTime?> lastInterestAccruedAt = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> linkedAccountId = const Value.absent(),
                 required String status,
@@ -36242,10 +36516,12 @@ class $$PersonalDebtsTableTableManager
                 counterpartyName: counterpartyName,
                 originalAmountMinor: originalAmountMinor,
                 outstandingMinor: outstandingMinor,
+                accruedInterestMinor: accruedInterestMinor,
                 currency: currency,
                 startDate: startDate,
                 expectedSettlementDate: expectedSettlementDate,
                 interestRate: interestRate,
+                lastInterestAccruedAt: lastInterestAccruedAt,
                 notes: notes,
                 linkedAccountId: linkedAccountId,
                 status: status,
@@ -36349,6 +36625,8 @@ typedef $$DebtRepaymentsTableCreateCompanionBuilder =
       required String debtId,
       required String operationId,
       required int amountMinor,
+      Value<int> principalAppliedMinor,
+      Value<int> interestAppliedMinor,
       required String currency,
       required String accountId,
       required String transactionId,
@@ -36363,6 +36641,8 @@ typedef $$DebtRepaymentsTableUpdateCompanionBuilder =
       Value<String> debtId,
       Value<String> operationId,
       Value<int> amountMinor,
+      Value<int> principalAppliedMinor,
+      Value<int> interestAppliedMinor,
       Value<String> currency,
       Value<String> accountId,
       Value<String> transactionId,
@@ -36436,6 +36716,16 @@ class $$DebtRepaymentsTableFilterComposer
 
   ColumnFilters<int> get amountMinor => $composableBuilder(
     column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get principalAppliedMinor => $composableBuilder(
+    column: $table.principalAppliedMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get interestAppliedMinor => $composableBuilder(
+    column: $table.interestAppliedMinor,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -36535,6 +36825,16 @@ class $$DebtRepaymentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get principalAppliedMinor => $composableBuilder(
+    column: $table.principalAppliedMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get interestAppliedMinor => $composableBuilder(
+    column: $table.interestAppliedMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get currency => $composableBuilder(
     column: $table.currency,
     builder: (column) => ColumnOrderings(column),
@@ -36626,6 +36926,16 @@ class $$DebtRepaymentsTableAnnotationComposer
 
   GeneratedColumn<int> get amountMinor => $composableBuilder(
     column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get principalAppliedMinor => $composableBuilder(
+    column: $table.principalAppliedMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get interestAppliedMinor => $composableBuilder(
+    column: $table.interestAppliedMinor,
     builder: (column) => column,
   );
 
@@ -36727,6 +37037,8 @@ class $$DebtRepaymentsTableTableManager
                 Value<String> debtId = const Value.absent(),
                 Value<String> operationId = const Value.absent(),
                 Value<int> amountMinor = const Value.absent(),
+                Value<int> principalAppliedMinor = const Value.absent(),
+                Value<int> interestAppliedMinor = const Value.absent(),
                 Value<String> currency = const Value.absent(),
                 Value<String> accountId = const Value.absent(),
                 Value<String> transactionId = const Value.absent(),
@@ -36739,6 +37051,8 @@ class $$DebtRepaymentsTableTableManager
                 debtId: debtId,
                 operationId: operationId,
                 amountMinor: amountMinor,
+                principalAppliedMinor: principalAppliedMinor,
+                interestAppliedMinor: interestAppliedMinor,
                 currency: currency,
                 accountId: accountId,
                 transactionId: transactionId,
@@ -36753,6 +37067,8 @@ class $$DebtRepaymentsTableTableManager
                 required String debtId,
                 required String operationId,
                 required int amountMinor,
+                Value<int> principalAppliedMinor = const Value.absent(),
+                Value<int> interestAppliedMinor = const Value.absent(),
                 required String currency,
                 required String accountId,
                 required String transactionId,
@@ -36765,6 +37081,8 @@ class $$DebtRepaymentsTableTableManager
                 debtId: debtId,
                 operationId: operationId,
                 amountMinor: amountMinor,
+                principalAppliedMinor: principalAppliedMinor,
+                interestAppliedMinor: interestAppliedMinor,
                 currency: currency,
                 accountId: accountId,
                 transactionId: transactionId,

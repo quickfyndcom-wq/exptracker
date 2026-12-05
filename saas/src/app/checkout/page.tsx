@@ -290,7 +290,7 @@ function CheckoutInner() {
 
           <p className="co-foot">
             Prefer to try first?{" "}
-            <Link href="/landing#trial">Start a free 3-day trial</Link>
+            <Link href="/landing#trial">Start a free 7-day trial</Link>
           </p>
         </div>
       </section>

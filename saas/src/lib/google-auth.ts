@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/api";
 import { sendWelcomeTrialEmail } from "@/lib/email";
 
-const TRIAL_DAYS = 3;
+import { TRIAL_DAYS } from "@/lib/plans";
 
 const firebaseJwks = createRemoteJWKSet(
   new URL(
