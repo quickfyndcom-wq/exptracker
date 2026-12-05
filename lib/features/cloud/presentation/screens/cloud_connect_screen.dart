@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../core/api/api_config.dart';
@@ -7,6 +8,7 @@ import '../../../../core/api/cloud_session_store.dart';
 import '../../../../core/api/cloud_sync_service.dart';
 import '../../../../core/api/fintrack_api_client.dart';
 import '../../../../core/api/google_sign_in_service.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/analytics_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/fin_widgets.dart';
@@ -195,13 +197,25 @@ class _CloudConnectScreenState extends ConsumerState<CloudConnectScreen> {
                 ),
                 const SizedBox(height: 12),
                 session.when(
-                  data: (s) => Text(
-                    s.connected
-                        ? 'Connected${s.email != null ? ' · ${s.email}' : ''}${s.org != null ? '\n${s.org}' : ''}'
-                        : 'Not connected',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: s.connected ? AppColors.teal : null,
+                  data: (s) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.connected
+                            ? 'Signed in${s.email != null ? ' · ${s.email}' : ''}${s.org != null ? '\n${s.org}' : ''}'
+                            : 'Not signed in — website is reachable; sign in to sync.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: s.connected ? AppColors.teal : AppColors.slate,
+                            ),
+                      ),
+                      if (!s.connected) ...[
+                        const SizedBox(height: 10),
+                        FilledButton(
+                          onPressed: () => context.push(AppRoutes.login),
+                          child: const Text('Sign in / Create account'),
                         ),
+                      ],
+                    ],
                   ),
                   loading: () => const LinearProgressIndicator(),
                   error: (e, _) => Text('$e'),
