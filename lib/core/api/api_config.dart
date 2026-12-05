@@ -2,10 +2,10 @@
 class ApiConfig {
   ApiConfig._();
 
-  /// LAN IP of the machine running `npm run dev` in saas/.
-  /// Emulator: use http://10.0.2.2:3000
+  /// Production FinTrack website (override at build time if needed).
+  /// Example local: `--dart-define=FINTRACK_API_BASE=http://10.0.2.2:3000`
   static const String baseUrl = String.fromEnvironment(
     'FINTRACK_API_BASE',
-    defaultValue: 'http://192.168.1.236:3000',
+    defaultValue: 'https://www.fintrack.site',
   );
 }

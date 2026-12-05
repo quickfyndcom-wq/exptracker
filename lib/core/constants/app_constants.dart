@@ -146,6 +146,8 @@ class AppRoutes {
   static const String plans = '/settings/plans';
   static const String backup = '/backup';
   static const String cloud = '/cloud';
+  static const String login = '/login';
+  static const String inviteMember = '/invite';
   static const String notifications = '/notifications';
   static const String security = '/settings/security';
   static const String categories = '/settings/categories';

@@ -193,11 +193,29 @@ export async function loginAdmin(email: string, password: string) {
   return user;
 }
 
-export async function loginClient(email: string, password: string) {
-  const user = await prisma.appUser.findFirst({
-    where: { email: email.toLowerCase(), isActive: true },
+export async function loginClient(emailOrUsername: string, password: string) {
+  const raw = emailOrUsername.trim().toLowerCase();
+  if (!raw) return null;
+
+  let user = await prisma.appUser.findFirst({
+    where: { email: raw, isActive: true },
     include: { organization: true },
   });
+
+  // Username login: match local-part of email, or display name.
+  if (!user && !raw.includes("@")) {
+    user = await prisma.appUser.findFirst({
+      where: {
+        isActive: true,
+        OR: [
+          { email: { startsWith: `${raw}@` } },
+          { name: { equals: emailOrUsername.trim(), mode: "insensitive" } },
+        ],
+      },
+      include: { organization: true },
+    });
+  }
+
   if (!user || !user.passwordHash) return null;
   const ok = await verifyPassword(password, user.passwordHash);
   if (!ok) return null;

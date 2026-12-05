@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
+import '../../../../core/api/cloud_session_store.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/brand_logo.dart';
 
@@ -25,10 +26,26 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (!mounted) return;
     final complete = await ref.read(onboardingRepositoryProvider).isComplete();
     final security = ref.read(securityServiceProvider);
+    final store = CloudSessionStore();
+    final signedIn = await store.isConnected;
+    final recents = await store.recentAccounts();
+
     if (!complete) {
       context.go(AppRoutes.onboarding);
       return;
     }
+
+    // Prefer account login so data can restore after reinstall.
+    if (!signedIn) {
+      if (recents.isNotEmpty || await security.hasPin()) {
+        context.go(AppRoutes.login);
+        return;
+      }
+      // First-time after onboarding → show sign-in (can skip offline).
+      context.go(AppRoutes.login);
+      return;
+    }
+
     if (await security.hasPin() && await security.isLocked()) {
       context.go(AppRoutes.lock);
       return;

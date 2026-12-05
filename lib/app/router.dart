@@ -12,6 +12,8 @@ import '../features/backup/presentation/screens/backup_screen.dart';
 import '../features/bills/presentation/screens/bills_screen.dart';
 import '../features/budgets/presentation/screens/budgets_screen.dart';
 import '../features/calendar/presentation/screens/calendar_screen.dart';
+import '../features/auth/presentation/screens/invite_member_screen.dart';
+import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/cloud/presentation/screens/cloud_connect_screen.dart';
 import '../features/credit_cards/presentation/screens/credit_cards_screen.dart';
 import '../features/dashboard/presentation/screens/home_screen.dart';
@@ -50,6 +52,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const OnboardingScreen(),
       ),
       GoRoute(path: AppRoutes.lock, builder: (_, _) => const LockScreen()),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (_, _) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.inviteMember,
+        builder: (_, _) => const InviteMemberScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return ShellScaffold(navigationShell: navigationShell);

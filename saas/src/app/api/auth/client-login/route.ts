@@ -3,16 +3,22 @@ import { loginClient } from "@/lib/auth";
 import { jsonError, jsonOk, zodMessage } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 
-const bodySchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
+const bodySchema = z
+  .object({
+    email: z.string().min(1).optional(),
+    emailOrUsername: z.string().min(1).optional(),
+    password: z.string().min(6),
+  })
+  .refine((b) => Boolean(b.emailOrUsername?.trim() || b.email?.trim()), {
+    message: "Email or username is required",
+  });
 
 export async function POST(req: Request) {
   try {
     const body = bodySchema.parse(await req.json());
-    const result = await loginClient(body.email, body.password);
-    if (!result) return jsonError("Invalid email or password", 401);
+    const identifier = (body.emailOrUsername || body.email || "").trim();
+    const result = await loginClient(identifier, body.password);
+    if (!result) return jsonError("Invalid email/username or password", 401);
     const { user, token } = result;
 
     await prisma.auditLog.create({

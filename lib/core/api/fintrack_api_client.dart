@@ -83,18 +83,46 @@ class FintrackApiClient {
     final res = await _http.post(
       _uri('/api/app/login'),
       headers: await _headers(),
-      body: jsonEncode({'email': email, 'password': password}),
+      body: jsonEncode({
+        'email': email.trim(),
+        'password': password,
+        // Server also accepts username via emailOrUsername.
+        'emailOrUsername': email.trim(),
+      }),
     );
     final data = await _decode(res) as Map<String, dynamic>;
-    final token = data['token'] as String?;
-    if (token == null || token.isEmpty) {
-      throw FintrackApiException('Login succeeded but no token returned');
-    }
-    await _session.saveSession(
-      token: token,
-      email: data['email'] as String?,
-      organizationName: data['organizationName'] as String?,
+    await _persistAuth(data, fallbackEmail: email);
+    return data;
+  }
+
+  /// Create a new FinTrack account (7-day trial) from the app.
+  Future<Map<String, dynamic>> signUp({
+    required String name,
+    required String email,
+    required String password,
+    String? organizationName,
+    String country = 'AE',
+  }) async {
+    final res = await _http.post(
+      _uri('/api/public/trial-signup'),
+      headers: await _headers(),
+      body: jsonEncode({
+        'name': name.trim(),
+        'email': email.trim().toLowerCase(),
+        'password': password,
+        'organizationName':
+            (organizationName == null || organizationName.trim().isEmpty)
+                ? "$name's FinTrack"
+                : organizationName.trim(),
+        'country': country,
+      }),
     );
+    final data = await _decode(res) as Map<String, dynamic>;
+    await _persistAuth(data, fallbackEmail: email);
+    final license = data['licenseKey'] as String?;
+    if (license != null && license.isNotEmpty) {
+      await _session.saveLicense(license);
+    }
     return data;
   }
 
@@ -108,20 +136,46 @@ class FintrackApiClient {
       body: jsonEncode({'idToken': idToken}),
     );
     final data = await _decode(res) as Map<String, dynamic>;
-    final token = data['token'] as String?;
-    if (token == null || token.isEmpty) {
-      throw FintrackApiException('Google sign-in succeeded but no token returned');
-    }
-    await _session.saveSession(
-      token: token,
-      email: data['email'] as String?,
-      organizationName: data['organizationName'] as String?,
-    );
+    await _persistAuth(data);
     final license = data['licenseKey'] as String?;
     if (license != null && license.isNotEmpty) {
       await _session.saveLicense(license);
     }
     return data;
+  }
+
+  Future<void> _persistAuth(
+    Map<String, dynamic> data, {
+    String? fallbackEmail,
+  }) async {
+    final token = data['token'] as String?;
+    if (token == null || token.isEmpty) {
+      throw FintrackApiException('Signed in but no token returned');
+    }
+    await _session.saveSession(
+      token: token,
+      email: (data['email'] as String?) ?? fallbackEmail,
+      name: data['name'] as String?,
+      organizationName: data['organizationName'] as String?,
+    );
+  }
+
+  /// Invite a teammate into the signed-in organization.
+  Future<Map<String, dynamic>> inviteMember({
+    required String name,
+    required String email,
+    String role = 'END_USER',
+  }) async {
+    final res = await _http.post(
+      _uri('/api/app/invite'),
+      headers: await _headers(auth: true),
+      body: jsonEncode({
+        'name': name.trim(),
+        'email': email.trim().toLowerCase(),
+        'role': role,
+      }),
+    );
+    return await _decode(res) as Map<String, dynamic>;
   }
 
   Future<Map<String, dynamic>> me() async {
@@ -214,7 +268,14 @@ class FintrackApiClient {
     return await _decode(res) as Map<String, dynamic>;
   }
 
-  Future<void> logout() => _session.clear();
+  /// Soft logout: clears active session, keeps recent accounts for PIN unlock.
+  Future<void> logout({bool wipeRecents = false}) async {
+    if (wipeRecents) {
+      await _session.clear();
+    } else {
+      await _session.clearActiveSession();
+    }
+  }
 
   /// Add physical cash, or withdraw from a bank into cash (deducts bank).
   Future<Map<String, dynamic>> cashOperation({

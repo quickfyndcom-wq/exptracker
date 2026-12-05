@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/providers.dart';
+import '../../../../core/api/cloud_session_store.dart';
+import '../../../../core/api/fintrack_api_client.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/widgets/fin_form_fields.dart';
 import '../../../../core/widgets/fin_widgets.dart';
 
 final _profileNameProvider = FutureProvider.autoDispose<String>((ref) async {
@@ -17,6 +20,18 @@ final _profileNameProvider = FutureProvider.autoDispose<String>((ref) async {
   return name;
 });
 
+final _accountSessionProvider =
+    FutureProvider.autoDispose<({bool signedIn, String? email, String? org})>(
+  (ref) async {
+    final store = CloudSessionStore();
+    return (
+      signedIn: await store.isConnected,
+      email: await store.email,
+      org: await store.organizationName,
+    );
+  },
+);
+
 /// Profile tab — account identity + shortcuts to every module.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -26,6 +41,7 @@ class MoreScreen extends ConsumerWidget {
     final currency = ref.watch(primaryCurrencyProvider).valueOrNull ?? 'AED';
     final hide = ref.watch(privacyHideBalancesProvider);
     final name = ref.watch(_profileNameProvider).valueOrNull ?? 'FinTrack user';
+    final session = ref.watch(_accountSessionProvider).valueOrNull;
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
     final hPad = context.pagePadding.horizontal / 2;
@@ -94,6 +110,20 @@ class MoreScreen extends ConsumerWidget {
         children: [
           _ProfileHero(name: name, currency: currency, hide: hide),
           const SizedBox(height: 14),
+          _AccountCard(
+            signedIn: session?.signedIn == true,
+            email: session?.email,
+            org: session?.org,
+            onSignIn: () => context.push(AppRoutes.login),
+            onInvite: () => context.push(AppRoutes.inviteMember),
+            onSignOut: () async {
+              await FintrackApiClient().logout();
+              await ref.read(securityServiceProvider).setLocked(true);
+              ref.invalidate(_accountSessionProvider);
+              if (context.mounted) context.go(AppRoutes.login);
+            },
+          ),
+          const SizedBox(height: 14),
           _QuickRow(
             items: [
               (
@@ -141,6 +171,74 @@ class MoreScreen extends ConsumerWidget {
                 ),
           ),
           const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({
+    required this.signedIn,
+    required this.email,
+    required this.org,
+    required this.onSignIn,
+    required this.onInvite,
+    required this.onSignOut,
+  });
+
+  final bool signedIn;
+  final String? email;
+  final String? org;
+  final VoidCallback onSignIn;
+  final VoidCallback onInvite;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return FinCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            signedIn ? 'Signed in' : 'Account',
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            signedIn
+                ? '${email ?? 'Connected'}${org != null ? '\n$org' : ''}'
+                : 'Sign in so wallets & expenses restore after reinstall.',
+            style: const TextStyle(color: AppColors.slate, height: 1.35),
+          ),
+          const SizedBox(height: 12),
+          if (!signedIn)
+            FinPrimaryButton(
+              label: 'Sign in / Create account',
+              expand: true,
+              onPressed: onSignIn,
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onInvite,
+                    child: const Text('Invite'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onSignOut,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.coral,
+                    ),
+                    child: const Text('Sign out'),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

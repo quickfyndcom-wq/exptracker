@@ -100,7 +100,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               enableBiometric: _biometric,
             ),
           );
-      if (mounted) context.go(AppRoutes.home);
+      if (mounted) context.go(AppRoutes.login);
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {

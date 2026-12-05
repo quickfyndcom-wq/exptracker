@@ -183,14 +183,14 @@ class _CloudConnectScreenState extends ConsumerState<CloudConnectScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'API',
+                  'Server',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: AppColors.slate,
                       ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  ApiConfig.baseUrl,
+                  ApiConfig.baseUrl.replaceFirst(RegExp(r'^https?://'), ''),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
